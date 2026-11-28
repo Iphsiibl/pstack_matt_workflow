@@ -11,15 +11,13 @@ Status: accepted
 - 写了 `disable-model-invocation: true` 的，只能由人点名调用。
 - 没写的，agent 可以自己决定要不要用。
 
-名单是现读的，不是抄来的。第一版收进去的自建 skill 全部属于第二类（`feature-delivery`、`plan-first`、`drive-with-subagents`、`finish-branch`、`acceptance-check`、`adversarial-review`、`verify-before-claim`、`check-skill-routing`），它们本来就是写给 agent 自己用的。
+本机自建的那几个 skill 全属于第二种，它们本来就是写给 agent 用的，所以第一版把它们画成叶子本身就不对。
 
-两个上游的技能也一样。33 个 agent 自动调用的 skill 里，15 个来自 Matt，8 个来自 pstack，1 个来自 pstack 的 `setup-pstack`，8 个是本机自建的，另有 1 个 `xdoc-read`。
-
-按磁盘现读时还发现第一版名单错了两处：`make-bot-ui` 的 `SKILL.md` 写了 `disable-model-invocation: true`，它其实是手动调用的 skill，第一版漏在图外；`xdoc-read` 在磁盘上但不在那份 JSON 名单里，它是自动调用的，不该上图。
+名单必须是现读的，不能抄一份写死的清单。最初用的那份 JSON 清单与磁盘有两处不符：`make-bot-ui` 在清单里被算成自动调用，实际它的 `SKILL.md` 写了 `disable-model-invocation: true`，它是手动调用的，图上要留着；磁盘上还多出一个清单里没记的 skill，它是自动调用的，不该上图。图按磁盘现读的结果重做。
 
 ## Decision
 
-图里只收 `disable-model-invocation: true` 的 skill。agent 自动调用的 33 个，一个名字都不出现在图里，连注释和附录都不提。
+图里只收 `disable-model-invocation: true` 的 skill。agent 自动调用的那些，一个名字都不出现在图里，连注释和附录都不提。
 
 改动不是手改出来的。作者用 pstack 的 arena 流程重做了一版：三个候选并行写同一张图，交叉评审（评审席必须换厂商，不能用发起方自己的模型）打分选出底稿，再把另两版里更好的部分嫁接进来。
 
