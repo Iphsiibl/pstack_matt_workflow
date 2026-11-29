@@ -45,14 +45,14 @@
 | 橙色节点 | pstack 的 skill（31 个） |
 | 黄色节点 | `principle-*` 原则合集（24 条合成 1 个叶子） |
 | 浅蓝节点 | 分支图的入口，或者「接着去另一张图」的交接点 |
-| 节点第三行 `来源 · 宿主要求` | 来源后面写这个 skill 需要什么宿主能力；只写来源就是没有额外要求 |
+| 节点第三行 `来源 · 要求与状态` | 来源后面写这个 skill 需要什么宿主能力、来源仓库的开发状态；只写来源就是没有额外要求 |
 | 虚线框 | 不调 skill 的出口：自己直接做，或者直接收工 |
 
-**宿主要求怎么看**
+**要求与状态怎么看**
 
 节点第三行写的是**这个 skill 需要什么**，不是「你机器上能不能用」。你的宿主给不给，你自己对照；每种要求缺了会怎样、有什么替代，见「宿主能力要求」。
 
-| 宿主要求 | 意思 |
+| 要求与状态 | 意思 |
 |---|---|
 | 无额外要求 | 只依赖 Agent Skills 格式，任何支持这个格式的宿主都能调 |
 | 需 Cursor 子代理 | 要 spawn Cursor 的具名子代理（`subagent_type`）。别的宿主没有这个参数，这一步就得换写法 |
@@ -65,7 +65,7 @@
 | 需先有 spec 或票 | 要先有 `to-spec` / `to-tickets` 的产出 |
 | 需 TLA+ 工具链 | 要另装 TLC、Java 与一个能跑 TypeScript 的运行时 |
 | 需视频渲染工具 | 要能把幻灯片渲成带字幕的视频 |
-| 上游开发中 | 上游把它放在 in-progress 目录里，行为可能还会变 |
+| 开发中 | Matt 那边把它放在 in-progress 目录里，行为可能还会变 |
 
 **几个绕不开的词**
 
@@ -156,7 +156,7 @@ flowchart TD
   Q1 ==>|这段代码怎么跑的、东西该放哪| L_how["how<br/>这代码怎么跑的、放哪合适、是不是放对了层；改代码前的架构讲解<br/>pstack · 需 Cursor 子代理"]
   Q1 -->|什么时候才走它：想知道当初为什么这么选| L_why["why<br/>当初为什么这么选、复盘原因；设计取舍、回归、复盘、有数据支撑的阈值<br/>pstack"]
   Q1 -->|什么时候才走它：大迁移、多段改动，要一份能事后检查的作战手册| L_figure_it_out["figure-it-out<br/>没有现成路数可套的大活：做一份能照着走、能审计的作战手册；大规模迁移、多部分大改动，或人离开后回头审的活<br/>pstack"]
-  B2 -->|什么时候才走它：问题大，要派一批子代理分头去查| L_chief_of_staff["chief-of-staff<br/>派一批子代理去查并沉淀成 wiki，下次会话能接上<br/>Matt"]
+  B2 -->|什么时候才走它：问题大，要派一批子代理分头去查| L_chief_of_staff["chief-of-staff<br/>派一批子代理去查并沉淀成 wiki，下次会话能接上<br/>Matt · 开发中"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -273,11 +273,11 @@ flowchart TD
   B6(["B6 · 写文档、交接与追进度"]) ==> Q1{"要写的是什么？"}
   Q1 ==>|给人看的技术文档、README、commit message| L_technical_writing["technical-writing<br/>写给人看的技术文档；Diátaxis 结构、Google 句式、STE 指令规则、Global English 语法<br/>pstack"]
   Q1 -->|什么时候才走它：把这次对话交给下一个 agent 接着干| L_handoff["handoff<br/>把当前对话压成交接文档<br/>Matt"]
-  L_handoff -->|什么时候才走它：用的是 Claude Code，想直接丢给后台 agent| L_claude_handoff["claude-handoff<br/>直接交给一个后台新 agent 接着干<br/>Matt · 需 Claude Code 命令行"]
+  L_handoff -->|什么时候才走它：用的是 Claude Code，想直接丢给后台 agent| L_claude_handoff["claude-handoff<br/>直接交给一个后台新 agent 接着干<br/>Matt · 需 Claude Code 命令行 · 开发中"]
   Q1 -->|什么时候才走它：写文章| Q2{"素材有了吗？"}
-  Q2 ==>|还没有，先挖素材| L_writing_fragments["writing-fragments<br/>写文章·还没头绪：先挖素材；不定结构<br/>Matt"]
-  Q2 -->|什么时候才走它：有了，一段一段写成文章| L_writing_shape["writing-shape<br/>写文章·素材有了：一段一段写成文章<br/>Matt"]
-  Q2 -->|什么时候才走它：有了，先给文章搭 beat 骨架| L_writing_beats["writing-beats<br/>写文章·素材有了：先给文章搭 beat 骨架；每个词先落地再用<br/>Matt"]
+  Q2 ==>|还没有，先挖素材| L_writing_fragments["writing-fragments<br/>写文章·还没头绪：先挖素材；不定结构<br/>Matt · 开发中"]
+  Q2 -->|什么时候才走它：有了，一段一段写成文章| L_writing_shape["writing-shape<br/>写文章·素材有了：一段一段写成文章<br/>Matt · 开发中"]
+  Q2 -->|什么时候才走它：有了，先给文章搭 beat 骨架| L_writing_beats["writing-beats<br/>写文章·素材有了：先给文章搭 beat 骨架；每个词先落地再用<br/>Matt · 开发中"]
   B6 -->|什么时候才走它：离开了一会儿或换了会话，想追上之前的进度| Q3{"还在同一段对话里，<br/>还是已经换了会话？"}
   Q3 ==>|同一段对话，看文字加小图| L_ketchup["ketchup<br/>要追上这次对话的进度；列出每一件等我拍板的事和它需要我判断什么<br/>pstack"]
   Q3 -->|什么时候才走它：同一段对话，还要一段带字幕的视频| L_ketchup_video["ketchup-video<br/>追进度并且要视频；换成一段带字幕的短视频<br/>pstack · 需视频渲染工具"]
@@ -305,9 +305,9 @@ flowchart TD
 flowchart TD
   B7(["B7 · 搭自己的工作流"]) ==> Q1{"你想固化下来的是什么？"}
   Q1 ==>|我的偏好和工作习惯| L_automate_me["automate-me<br/>把我的偏好固化成 mode 技能；建或改已有的 `-mode` 技能<br/>pstack · 需 Cursor 内置 create-skill"]
-  Q1 -->|什么时候才走它：我想建的工作流，先被问清楚规格| L_loop_me["loop-me<br/>把我想建的工作流规格问出来<br/>Matt"]
-  Q1 -->|什么时候才走它：一整条自动化产线| L_software_factory["software-factory<br/>设计一条自动化产线；它是这套产线的共享词汇表<br/>Matt"]
-  B7 -->|什么时候才走它：TS 仓库，想让每个包变成深模块| L_setup_ts_deep_modules["setup-ts-deep-modules<br/>让 TS 包变成深模块；用 dependency-cruiser 实现，实现藏进子目录、只经入口文件可达<br/>Matt"]
+  Q1 -->|什么时候才走它：我想建的工作流，先被问清楚规格| L_loop_me["loop-me<br/>把我想建的工作流规格问出来<br/>Matt · 开发中"]
+  Q1 -->|什么时候才走它：一整条自动化产线| L_software_factory["software-factory<br/>设计一条自动化产线；它是这套产线的共享词汇表<br/>Matt · 开发中"]
+  B7 -->|什么时候才走它：TS 仓库，想让每个包变成深模块| L_setup_ts_deep_modules["setup-ts-deep-modules<br/>让 TS 包变成深模块；用 dependency-cruiser 实现，实现藏进子目录、只经入口文件可达<br/>Matt · 开发中"]
   B7 -->|什么时候才走它：想把这次对话里的教训写回某个 skill| L_reflect["reflect<br/>把这次的教训固化到某个技能上；落到某个既有 skill 的具体改动上<br/>pstack"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
@@ -360,9 +360,9 @@ flowchart TD
 
 ## 索引表
 
-按名字排序，用来反查。`形式` = 叶子（图上的路线终点）或 注解（只说明，不占路线）。`图` 是它所在的分支图。`什么时候用` 与图上节点第二行逐字相同，后面补的是上游 description 里的边界条件。`宿主要求` 说明这个 skill 需要宿主提供什么，与图上节点第三行逐字相同；「无」表示没有额外要求。
+按名字排序，用来反查。`形式` = 叶子（图上的路线终点）或 注解（只说明，不占路线）。`图` 是它所在的分支图。`什么时候用` 与图上节点第二行逐字相同，后面补的是 skill 自己 description 里的边界条件。`要求与状态` 说明这个 skill 需要宿主提供什么、来源仓库把它标成什么状态，与图上节点第三行逐字相同；空着表示没有额外要求、不在开发中。
 
-| 技能 | 形式 | 图 | 什么时候用 | 宿主要求 | 来源 |
+| 技能 | 形式 | 图 | 什么时候用 | 要求与状态 | 来源 |
 |---|---|---|---|---|---|
 | `architect` | 叶子 | B4 | 先定接口、签名与模块结构；怕一上来就写歪时 | 无 | pstack |
 | `arena` | 叶子 | B3 | 同一任务想看多种实现再挑，把落选方案的优点嫁接回选中的那版 | 需 Cursor 子代理 | pstack |
@@ -371,8 +371,8 @@ flowchart TD
 | `benchmark-checklist` | 叶子 | B8 | 这个性能数字可信吗：限流、调参、极限、错误、可复现性、相关性、有没有真在跑 | 无 | pstack |
 | `blast-radius` | 叶子 | B5 | 这次改动会连带动到哪儿；靠真跑一遍代码证明它安全，不是写一段话 | 无 | pstack |
 | `bro` | 叶子 | B1 | 把上一条消息用大白话复述一遍 | 无 | pstack |
-| `chief-of-staff` | 叶子 | B2 | 派一批子代理去查并沉淀成 wiki，下次会话能接上 | 无 | Matt |
-| `claude-handoff` | 叶子 | B6 | 直接交给一个后台新 agent 接着干 | 需 Claude Code 命令行 | Matt |
+| `chief-of-staff` | 叶子 | B2 | 派一批子代理去查并沉淀成 wiki，下次会话能接上 | 开发中 | Matt |
+| `claude-handoff` | 叶子 | B6 | 直接交给一个后台新 agent 接着干 | 需 Claude Code 命令行 · 开发中 | Matt |
 | `correct` | 叶子 | B5 | 找出这个仓库里反复踩的坑，让它不可能再犯；按架构→类型→lint→测试的顺序，文档最后写，每条检查要能在一个真实的老错误上失败 | 无 | pstack |
 | `create-formal-verification-skill` | 叶子 | B8 | 要形式化不变量：并发、重试、状态机、解析器或不安全代码，测试够不着但 bug 代价最高的地方 | 无 | pstack |
 | `create-verification-skill` | 叶子 | B8 | 要长期自动验证：项目没有任何脚本化手段能证明 UI、CLI 或服务行为时 | 无 | pstack |
@@ -388,7 +388,7 @@ flowchart TD
 | `interrogate` | 叶子 | B5 | 多模型挑刺这份改动或设计；只有跑得出来的发现才算数，只报告不改代码 | 无 | pstack |
 | `ketchup` | 叶子 | B6 | 要追上这次对话的进度；列出每一件等我拍板的事和它需要我判断什么 | 无 | pstack |
 | `ketchup-video` | 叶子 | B6 | 追进度并且要视频；换成一段带字幕的短视频 | 需视频渲染工具 | pstack |
-| `loop-me` | 叶子 | B7 | 把我想建的工作流规格问出来 | 无 | Matt |
+| `loop-me` | 叶子 | B7 | 把我想建的工作流规格问出来 | 开发中 | Matt |
 | `maintain-formal-verification-skill` | 叶子 | B8 | 正式验证要重新对齐代码；并分清每个失败是验证漂移还是代码有 bug | 无 | pstack |
 | `maintain-verification-skill` | 叶子 | B8 | 验证技能跟不上代码了；定期体检验证技能和 feature map，最多提一个合并请求 | 无 | pstack |
 | `make-bot-ui` | 叶子 | B4 | 给自己的 bot 做一个网页/面板界面 | 需 Cursor Automations API | pstack |
@@ -401,10 +401,10 @@ flowchart TD
 | `reframe` | 叶子 | B1 | 换个领域的行话重讲这件事；并用这些词重写需求描述 | 无 | pstack |
 | `retro` | 叶子 | B6 | 复盘一次编码 session | 无 | Matt |
 | `setup-matt-pocock-skills` | 叶子 | B3 | 仓库还没配 tracker，先配；配 issue tracker、triage 标签词表、领域文档布局三样 | 无 | Matt |
-| `setup-ts-deep-modules` | 叶子 | B7 | 让 TS 包变成深模块；用 dependency-cruiser 实现，实现藏进子目录、只经入口文件可达 | 无 | Matt |
+| `setup-ts-deep-modules` | 叶子 | B7 | 让 TS 包变成深模块；用 dependency-cruiser 实现，实现藏进子目录、只经入口文件可达 | 开发中 | Matt |
 | `sharpen` | 叶子 | B1 | 把任务做深而不是做大，重写提示词 | 无 | pstack |
 | `show-me-your-work` | 叶子 | B3 | 跑很久没人看着，要留决策轨迹；每个决策一行 TSV，写了什么、为什么、证据、结果 | 需 Cursor 转录文件 | pstack |
-| `software-factory` | 叶子 | B7 | 设计一条自动化产线；它是这套产线的共享词汇表 | 无 | Matt |
+| `software-factory` | 叶子 | B7 | 设计一条自动化产线；它是这套产线的共享词汇表 | 开发中 | Matt |
 | `statechart` | 叶子 | B8 | 状态流转画不对；给它一个 TLA+ 模型，它画成 Mermaid 状态图并给出每个状态的最短违规路径 | 需 TLA+ 工具链 | pstack |
 | `swarm` | 叶子 | B3 | 把一件事切成几片并行做，最后汇总成一份报告；也支持竞速、混合赛制、探索 | 需 Cursor 云代理 | pstack |
 | `teach` | 叶子 | B1 | 教会我一个技能或概念；当前目录就是工作区 | 无 | Matt |
@@ -418,9 +418,9 @@ flowchart TD
 | `wait-what` | 叶子 | B1 | 上一条消息没接住，让它重讲一遍 | 无 | Matt |
 | `wayfinder` | 叶子 | B3 | 大到一次 session 装不下，画成决策票地图；一张张解到路清楚为止，一次会话只解一张票 | 需先配 tracker | Matt |
 | `why` | 叶子 | B2 | 当初为什么这么选、复盘原因；设计取舍、回归、复盘、有数据支撑的阈值 | 无 | pstack |
-| `writing-beats` | 叶子 | B6 | 写文章·素材有了：先给文章搭 beat 骨架；每个词先落地再用 | 无 | Matt |
-| `writing-fragments` | 叶子 | B6 | 写文章·还没头绪：先挖素材；不定结构 | 无 | Matt |
-| `writing-shape` | 叶子 | B6 | 写文章·素材有了：一段一段写成文章 | 无 | Matt |
+| `writing-beats` | 叶子 | B6 | 写文章·素材有了：先给文章搭 beat 骨架；每个词先落地再用 | 开发中 | Matt |
+| `writing-fragments` | 叶子 | B6 | 写文章·还没头绪：先挖素材；不定结构 | 开发中 | Matt |
+| `writing-shape` | 叶子 | B6 | 写文章·素材有了：一段一段写成文章 | 开发中 | Matt |
 
 ## 旧名对照
 
@@ -502,16 +502,17 @@ flowchart TD
 
 先跑过 `setup-matt-pocock-skills`，把 issue tracker、triage 标签词表、领域文档布局配好。
 
-- `to-spec`、`to-tickets`、`triage`、`wayfinder`、`implement-spec`：上游都写了「没配过就先去配」。
+- `to-spec`、`to-tickets`、`triage`、`wayfinder`、`implement-spec`：这五个 skill 自己的描述里都写了「没配过就先去配」。
 - `wayfinder`、`to-tickets` 有本地降级：没配 tracker 就退回本地 markdown 文件。
 - `implement`、`implement-spec`：还要先有 spec 或票，也就是上面几个的产出。
 
-### 上游开发中
 
-上游把这些放在 `skills/in-progress/` 目录里（不在 frontmatter 上，所以按 frontmatter 查会漏），行为可能还会变。
+
+## 开发中
+
+Matt 那边把这 8 个放在 `skills/in-progress/` 目录里（标记写在目录名上，不写在 frontmatter 里，所以按 frontmatter 查会漏），行为可能还会变。
 
 `chief-of-staff`、`claude-handoff`、`loop-me`、`setup-ts-deep-modules`、`software-factory`、`writing-beats`、`writing-fragments`、`writing-shape`。
-
 ## 走查：拿三个任务走一遍
 
 **T1 · 把一个脚本里的模型调用换成另一个模型**
@@ -539,7 +540,7 @@ flowchart TD
 - agent 自动调用的 skill：全文零出现，一个名字都不提。这个数量跟本机装了多少 skill 有关，所以图里不写死数字，由脚本现读。
 - 每个叶子恰好一条 `class` 行；每个判决节点恰好一条 `==>` 默认边；每条细箭头都以「什么时候才走它：」开头；没有悬空的节点引用。
 - 索引表里「什么时候用」那一列，和节点第二行逐字一致。
-- 索引表里「宿主要求」那一列，和节点第三行逐字一致——图和索引表说的是同一件事，不能各写各的。
+- 索引表里「要求与状态」那一列，和节点第三行逐字一致——图和索引表说的是同一件事，不能各写各的。
 - 正文里的 skill 计数（80 个手动 skill）和索引行数（57 条）由脚本对照本机清单核对，不手写。
 - 主图沿粗箭头最多回答 3 个问题；8 张分支图每张不超过 15 个节点。
 - 9 个 Mermaid 块（1 张主图 + 8 张分支图）用 mermaid-cli 实跑渲染，全部 `exit=0`。
@@ -725,14 +726,16 @@ foreach ($n in $leafRows) {
     $d = $rowDesc[$n]
     if ($leafLine2.ContainsKey($id) -and $d -ne $leafLine2[$id]) { $badDesc += "${n} : idx[$d] node[$($leafLine2[$id])]" }
     # node line 3 is "<source>[ · <host requirement>]; index column 5 holds the requirement
-    $nodeHost = ''
+    # line 3 is "<source>[ · <requirement>[ · <status>]]"; compare everything after the first dot
+    $nodeReq = ''
     if ($leafLine3.ContainsKey($id)) {
-        $parts = $leafLine3[$id] -split [char]0x00B7
-        if ($parts.Count -ge 2) { $nodeHost = $parts[1].Trim() }
+        $sep = ' ' + [string][char]0x00B7 + ' '
+        $p = $leafLine3[$id].IndexOf($sep)
+        if ($p -ge 0) { $nodeReq = $leafLine3[$id].Substring($p + $sep.Length).Trim() }
     }
-    $idxHost = $rowHost[$n]
-    if ($idxHost -eq '无') { $idxHost = '' }
-    if ($nodeHost -ne $idxHost) { $badHost += "${n} : idx[$idxHost] node[$nodeHost]" }
+    $idxReq = $rowHost[$n]
+    if ($idxReq -eq '无') { $idxReq = '' }
+    if ($nodeReq -ne $idxReq) { $badHost += "${n} : idx[$idxReq] node[$nodeReq]" }
 }
 Chk ($badMap.Count -eq 0) "index rows without a matching leaf node: $($badMap -join ' | ')"
 Chk ($badDesc.Count -eq 0) "index description != node line 2: $($badDesc -join ' | ')"

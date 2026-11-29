@@ -167,14 +167,16 @@ foreach ($n in $leafRows) {
     $d = $rowDesc[$n]
     if ($leafLine2.ContainsKey($id) -and $d -ne $leafLine2[$id]) { $badDesc += "${n} : idx[$d] node[$($leafLine2[$id])]" }
     # node line 3 is "<source>[ · <host requirement>]; index column 5 holds the requirement
-    $nodeHost = ''
+    # line 3 is "<source>[ · <requirement>[ · <status>]]"; compare everything after the first dot
+    $nodeReq = ''
     if ($leafLine3.ContainsKey($id)) {
-        $parts = $leafLine3[$id] -split [char]0x00B7
-        if ($parts.Count -ge 2) { $nodeHost = $parts[1].Trim() }
+        $sep = ' ' + [string][char]0x00B7 + ' '
+        $p = $leafLine3[$id].IndexOf($sep)
+        if ($p -ge 0) { $nodeReq = $leafLine3[$id].Substring($p + $sep.Length).Trim() }
     }
-    $idxHost = $rowHost[$n]
-    if ($idxHost -eq '无') { $idxHost = '' }
-    if ($nodeHost -ne $idxHost) { $badHost += "${n} : idx[$idxHost] node[$nodeHost]" }
+    $idxReq = $rowHost[$n]
+    if ($idxReq -eq '无') { $idxReq = '' }
+    if ($nodeReq -ne $idxReq) { $badHost += "${n} : idx[$idxReq] node[$nodeReq]" }
 }
 Chk ($badMap.Count -eq 0) "index rows without a matching leaf node: $($badMap -join ' | ')"
 Chk ($badDesc.Count -eq 0) "index description != node line 2: $($badDesc -join ' | ')"
