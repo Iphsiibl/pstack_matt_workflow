@@ -35,6 +35,20 @@
 | 让 agent 以后按我的习惯来 | `B7` | `automate-me` |
 | 配一套自动验证，或核对性能数字 | `B8` | `create-verification-skill` / `benchmark-checklist` |
 
+## 怎么调
+
+图里收的 80 个 skill 都是**人手动调用**的：agent 不会自己用它们，得你点名。怎么点，取决于你的宿主：
+
+| 宿主 | 怎么调 |
+|---|---|
+| OpenCode | 在消息里写 `@skill 名`，比如 `@interrogate 挑一下这份改动` |
+| Claude Code | 输入 `/skill 名`。两个包装成插件时带前缀：pstack 是 `/pstack:poteto-mode`，Matt 的 skills 是 `/mattpocock-skills:to-spec` |
+| Cursor | 从 `/` 菜单里选 skill |
+
+带参数的 skill（`handoff`、`claude-handoff`、`loop-me`、`teach`）在命令后面直接跟内容，比如 `/handoff 下个会话要接着做登录页`。
+
+agent 自动调用的那些 skill 不用你点名，也不在这张图里。
+
 ## 图例
 
 | 记号 | 意思 |
