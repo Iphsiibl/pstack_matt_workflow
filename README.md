@@ -306,30 +306,6 @@ flowchart TD
 | [scripts/render-chart.ps1](scripts/render-chart.ps1) | 把 Mermaid 块渲染成 SVG |
 | [assets/](assets) | 渲染好的 9 张图 |
 
-## 自己复核
-
-```
-powershell -ExecutionPolicy Bypass -File scripts\verify-coverage.ps1
-```
-
-脚本检查这些事：`n`n- 索引 57 条，56 个叶子加 1 条注解，对应本机 80 个手动调用的 skill。`n- agent 自动调用的 skill 在全文零出现。`n- 每个叶子恰好一条 `class` 行，每个判决节点恰好一条 `==>` 默认边。`n- 每条细箭头都以「什么时候才走它」开头，没有悬空的节点引用。`n- 索引表的「什么时候用」与节点第二行逐字一致，「要求与状态」与节点第三行逐字一致。`n- 正文里的 skill 计数与本机清单一致。`n- README 内嵌的 9 张图与 skill-router.md 的 9 张图逐字一致，内嵌的核验脚本与 `scripts\verify-coverage.ps1` 一致。`n- 文件没有 BOM，用 LF 换行。
-
-其中依赖本机技能清单的几项，要读到本机的 skill 目录，默认 `%USERPROFILE%\.agents\skills`。换机器就传 `-SkillsRoot <path>`。目录不存在时脚本跳过那几项，其余结构检查照跑。
-
-渲染成图：
-
-```
-npm install -g @mermaid-js/mermaid-cli
-powershell -ExecutionPolicy Bypass -File scripts\render-chart.ps1
-```
-
-## 这张图写的是 skill 的要求，不是你机器的结论
-
-节点第三行标的是**这个 skill 需要什么**：Cursor 的具名子代理、Cursor 云端 agent、Claude Code 命令行、issue tracker、TLA+ 工具链……这些是 skill 自身的要求，换台机器也照样成立。
-
-图里不写「在你的机器上能不能用」。那取决于你装了什么、用哪个宿主，还会随宿主版本漂移：同一个 skill 在 Cursor 3.32 和 3.33 上要的东西就可能不同。要判断自己能不能用，拿节点上的要求对照你的宿主即可；每种要求缺了会怎样、有什么替代，见「宿主能力要求」一节。
-
-技能清单本身也按机器走。装了新技能或删了技能，跑一次复核脚本就知道图还准不准。
 
 ## 来源
 
