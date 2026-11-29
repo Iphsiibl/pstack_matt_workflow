@@ -45,7 +45,7 @@ flowchart TD
 3. 进了分支图照样沿粗箭头走，走到头的那个节点就是你要手动调用的 skill。
 4. 节点第三行写着这个 skill 需要什么宿主能力；你的宿主给不给，自己判断，缺了会怎样见「宿主能力要求」。
 5. 已经知道 skill 的名字，去索引表按名字反查。
-6. 拿不准用哪个，调 sk-matt，它会替你挑。
+6. 拿不准用哪个，调 ask-matt，它会替你挑。
 7. 调用方式取决于宿主：OpenCode 里写 `@skill 名`，Claude Code 和 Cursor 里输 `/skill 名`。装成插件的带前缀，如 `/pstack:poteto-mode`。详见图表里的「怎么调」。
 
 八张分支图在下面。索引表、宿主能力要求和旧名对照在 [skill-router.md](skill-router.md) 里。
