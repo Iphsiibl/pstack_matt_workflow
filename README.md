@@ -337,5 +337,3 @@ skill 的名字、描述和版权都归原作者，这个仓库只做索引和�
 
 - Matt Pocock 的 skills：<https://github.com/mattpocock/skills>，版本 `d653911`
 - pstack：<https://github.com/cursor/plugins/tree/main/pstack>，版本 `v0.15.48`
-
-图里没有收录任何本机自建的 skill。
