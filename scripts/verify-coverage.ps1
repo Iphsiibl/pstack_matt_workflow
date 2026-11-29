@@ -204,13 +204,13 @@ Write-Host "== README main chart =="
 $readmePath = Join-Path (Split-Path -Parent $here) 'README.md'
 if (Test-Path $readmePath) {
     $rtext = [System.IO.File]::ReadAllText($readmePath)
-    $rBlock = [regex]::Match($rtext, "(?s)" + $fence + 'mermaid\r?\n(.*?)\r?\n' + $fence)
-    if (-not $rBlock.Success) {
-        Chk $false "README has no embedded mermaid chart"
-    } else {
-        $same = ($rBlock.Groups[1].Value.TrimEnd() -eq $blocks[0].Groups[1].Value.TrimEnd())
-        Chk $same "README main chart matches skill-router.md"
+    $rBlocks = [regex]::Matches($rtext, "(?s)" + $fence + 'mermaid\r?\n(.*?)\r?\n' + $fence)
+    Chk ($rBlocks.Count -eq $blocks.Count) "README mermaid block count = $($rBlocks.Count) vs chart $($blocks.Count)"
+    $drift = @()
+    for ($i = 0; $i -lt [Math]::Min($rBlocks.Count, $blocks.Count); $i++) {
+        if ($rBlocks[$i].Groups[1].Value.TrimEnd() -ne $blocks[$i].Groups[1].Value.TrimEnd()) { $drift += ("block " + ($i + 1)) }
     }
+    Chk ($drift.Count -eq 0) "README charts match skill-router.md block for block: $($drift -join ', ')"
 } else {
     Chk $false "README.md not found next to the chart"
 }Write-Host "== embedded script copy =="
