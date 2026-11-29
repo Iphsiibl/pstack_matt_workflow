@@ -199,7 +199,21 @@ if ($haveInventory) {
     Write-Host "  SKIP (needs the skill folders)"
 }
 
-Write-Host "== embedded script copy =="
+
+Write-Host "== README main chart =="
+$readmePath = Join-Path (Split-Path -Parent $here) 'README.md'
+if (Test-Path $readmePath) {
+    $rtext = [System.IO.File]::ReadAllText($readmePath)
+    $rBlock = [regex]::Match($rtext, "(?s)" + $fence + 'mermaid\r?\n(.*?)\r?\n' + $fence)
+    if (-not $rBlock.Success) {
+        Chk $false "README has no embedded mermaid chart"
+    } else {
+        $same = ($rBlock.Groups[1].Value.TrimEnd() -eq $blocks[0].Groups[1].Value.TrimEnd())
+        Chk $same "README main chart matches skill-router.md"
+    }
+} else {
+    Chk $false "README.md not found next to the chart"
+}Write-Host "== embedded script copy =="
 $fence = ([string][char]96) * 3
 $openTag = $fence + 'powershell' + "`n"
 $oi = $text.IndexOf($openTag)

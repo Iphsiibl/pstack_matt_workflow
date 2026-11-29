@@ -555,7 +555,7 @@ Matt 那边把这 8 个放在 `skills/in-progress/` 目录里（标记写在目�
 - 每个叶子恰好一条 `class` 行；每个判决节点恰好一条 `==>` 默认边；每条细箭头都以「什么时候才走它：」开头；没有悬空的节点引用。
 - 索引表里「什么时候用」那一列，和节点第二行逐字一致。
 - 索引表里「要求与状态」那一列，和节点第三行逐字一致——图和索引表说的是同一件事，不能各写各的。
-- 正文里的 skill 计数（80 个手动 skill）和索引行数（57 条）由脚本对照本机清单核对，不手写。
+- 正文里的 skill 计数（80 个手动 skill）和索引行数（57 条）由脚本对照本机清单核对，不手写。README 内嵌的主图也由脚本与 skill-router.md 的主图逐字核对。
 - 主图沿粗箭头最多回答 3 个问题；8 张分支图每张不超过 15 个节点。
 - 9 个 Mermaid 块（1 张主图 + 8 张分支图）用 mermaid-cli 实跑渲染，全部 `exit=0`。
 
@@ -772,7 +772,21 @@ if ($haveInventory) {
     Write-Host "  SKIP (needs the skill folders)"
 }
 
-Write-Host "== embedded script copy =="
+
+Write-Host "== README main chart =="
+$readmePath = Join-Path (Split-Path -Parent $here) 'README.md'
+if (Test-Path $readmePath) {
+    $rtext = [System.IO.File]::ReadAllText($readmePath)
+    $rBlock = [regex]::Match($rtext, "(?s)" + $fence + 'mermaid\r?\n(.*?)\r?\n' + $fence)
+    if (-not $rBlock.Success) {
+        Chk $false "README has no embedded mermaid chart"
+    } else {
+        $same = ($rBlock.Groups[1].Value.TrimEnd() -eq $blocks[0].Groups[1].Value.TrimEnd())
+        Chk $same "README main chart matches skill-router.md"
+    }
+} else {
+    Chk $false "README.md not found next to the chart"
+}Write-Host "== embedded script copy =="
 $fence = ([string][char]96) * 3
 $openTag = $fence + 'powershell' + "`n"
 $oi = $text.IndexOf($openTag)

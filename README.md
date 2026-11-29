@@ -8,21 +8,45 @@
 
 ## 看图
 
-打开 [skill-router.md](skill-router.md)，用 Typora、Obsidian 或 VS Code 预览。这三个都原生渲染 Mermaid。
-
-没有 Mermaid 预览就看 [assets/01-main.svg](assets/01-main.svg)（主图）和 [assets/02-b1.svg](assets/02-b1.svg)（第一张分支图）起手，其余 8 张在 [assets/](assets) 里。
-
-走法：
+主图放在下面。GitHub 会直接渲染 Mermaid，Typora、Obsidian、VS Code 也都可以。
+```mermaid
+flowchart TD
+  START(["开始一个任务"]) ==> J1{"第 1 问：<br/>要一个说法，<br/>还是要一个做出来的东西？"}
+  START -->|什么时候才走它：小到不用技能，比如改个 typo、一次性脚本| DO["✍ 不调 skill<br/>小改动直接做 · 做完了直接收工"]
+  START -->|什么时候才走它：不是来做某个任务，而是想搭自己的工作流| B7(["B7 · 搭自己的工作流<br/>默认先走 automate-me"])
+  J1 ==>|一个做出来的东西| J2{"第 2 问：<br/>一步做得完吗？"}
+  J2 ==>|做得完| B4(["B4 · 动手写代码<br/>默认先走 architect"])
+  J2 -->|什么时候才走它：做不完，得分好几步| B3(["B3 · 大任务与一堆待办<br/>默认先走 to-spec、to-tickets"])
+  B4 ==> J3{"第 3 问：做完了，<br/>接下来最想先干什么？"}
+  J3 ==>|让几个模型挑一遍毛病| B5(["B5 · 改完挑毛病<br/>默认先走 interrogate"])
+  J3 -->|什么时候才走它：写成文档、交接，或追上之前的进度| B6(["B6 · 写文档、交接与追进度<br/>默认先走 technical-writing"])
+  J3 -->|什么时候才走它：配一套自动验证，或审一个性能数字| B8(["B8 · 自动验证与数字核验<br/>默认先走 create-verification-skill"])
+  J3 -->|什么时候才走它：都不需要，直接收工| DO
+  J1 -->|什么时候才走它：要的是说法或判断| J1B{"第 2 问：<br/>心里已经有方向了吗？"}
+  J1B ==>|有方向，只是还缺事实| B2(["B2 · 找答案与事实<br/>默认先走 how"])
+  J1B -->|什么时候才走它：没方向，问题本身还没想清楚| B1(["B1 · 把问题想清楚<br/>默认先走 in-your-own-words"])
+  classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
+  classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
+  classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
+  classDef matt fill:#eef7ee,stroke:#2f7d32,color:#111111
+  classDef pstack fill:#fff6e5,stroke:#b26a00,color:#111111
+  classDef self fill:#fdeaf2,stroke:#a8326b,color:#111111
+  classDef principle fill:#fff8dc,stroke:#b58900,color:#111111
+  class J1,J1B,J2,J3 judge
+  class DO exit
+  class B1,B2,B3,B4,B5,B6,B7,B8 chart
+```
+从「开始一个任务」出发，沿粗箭头走，最多回答 3 个问题，就会走到一张分支图（`B1`–`B8`）。
 
 1. 小改动直接做，不用看图。
-2. 从主图出发，沿粗箭头走，最多回答 3 个问题。
-3. 粗箭头上的条件对不上，就看细箭头，每条细箭头都写着「什么时候才走它」。
-4. 进了分支图照样沿粗箭头走，走到头的那个节点就是你要手动调用的 skill。
-5. 节点第三行写着这个 skill 需要什么宿主能力；**你的宿主给不给，自己判断**，缺了会怎样见「宿主能力要求」。
-6. 已经知道 skill 的名字，去索引表按名字反查。
-7. 拿不准用哪个，调 `ask-matt`，它会替你挑。
-8. 调用方式取决于宿主：OpenCode 里写 `@skill 名`，Claude Code 和 Cursor 里输 `/skill 名`（装成插件的带前缀，如 `/pstack:poteto-mode`）。详见图表里的「怎么调」。
+2. 粗箭头上的条件对不上，就看细箭头：每条细箭头都写着「什么时候才走它」。
+3. 进了分支图照样沿粗箭头走，走到头的那个节点就是你要手动调用的 skill。
+4. 节点第三行写着这个 skill 需要什么宿主能力；**你的宿主给不给，自己判断**，缺了会怎样见「宿主能力要求」。
+5. 已经知道 skill 的名字，去索引表按名字反查。
+6. 拿不准用哪个，调 `ask-matt`，它会替你挑。
+7. 调用方式取决于宿主：OpenCode 里写 `@skill 名`，Claude Code 和 Cursor 里输 `/skill 名`（装成插件的带前缀，如 `/pstack:poteto-mode`）。详见图表里的「怎么调」。
 
+分支图、完整索引表、宿主能力要求和旧名对照都在 [skill-router.md](skill-router.md) 里；本地没有 Mermaid 预览的话，[assets/](assets) 里有渲染好的 9 张图。
 ## 仓库里有什么
 
 | 文件 | 内容 |
@@ -40,7 +64,7 @@
 powershell -ExecutionPolicy Bypass -File scripts\verify-coverage.ps1
 ```
 
-脚本检查这些事：索引 57 条（56 个叶子加 1 条注解）对应本机 80 个手动调用的 skill；agent 自动调用的 skill 在全文零出现；每个叶子恰好一条 `class` 行；每个判决节点恰好一条 `==>` 默认边；每条细箭头都以「什么时候才走它」开头；没有悬空的节点引用；索引表的「什么时候用」那一列与节点第二行逐字一致；索引表的「宿主要求」那一列与节点第三行逐字一致；正文里的 skill 计数与本机清单一致；文件没有 BOM，用 LF 换行。
+脚本检查这些事：索引 57 条（56 个叶子加 1 条注解）对应本机 80 个手动调用的 skill；agent 自动调用的 skill 在全文零出现；每个叶子恰好一条 `class` 行；每个判决节点恰好一条 `==>` 默认边；每条细箭头都以「什么时候才走它」开头；没有悬空的节点引用；索引表的「什么时候用」与节点第二行、「要求与状态」与节点第三行逐字一致；正文里的 skill 计数与本机清单一致；README 内嵌的主图与 skill-router.md 的主图一致；内嵌的核验脚本与 `scripts\verify-coverage.ps1` 一致；文件没有 BOM，用 LF 换行。
 
 其中依赖本机技能清单的几项，要读到本机的 skill 目录，默认 `%USERPROFILE%\.agents\skills`。换机器就传 `-SkillsRoot <path>`。目录不存在时脚本跳过那几项，其余结构检查照跑。
 
