@@ -60,12 +60,13 @@ if ($haveInventory) {
 }
 
 Write-Host "== index table =="
-$rowChart = @{}; $rowDesc = @{}
+$rowChart = @{}; $rowDesc = @{}; $rowHost = @{}
 foreach ($line in ($text -split "`n")) {
-    $m = [regex]::Match($line, '^\|\s*`([A-Za-z0-9_*.\-]+)`\s*\|\s*([^|]*)\|\s*([^|]*)\|\s*([^|]*)\|')
+    $m = [regex]::Match($line, '^\|\s*`([A-Za-z0-9_*.\-]+)`\s*\|\s*([^|]*)\|\s*([^|]*)\|\s*([^|]*)\|\s*([^|]*)\|')
     if ($m.Success) {
         $rowChart[$m.Groups[1].Value] = $m.Groups[3].Value.Trim()
         $rowDesc[$m.Groups[1].Value] = $m.Groups[4].Value.Trim()
+        $rowHost[$m.Groups[1].Value] = $m.Groups[5].Value.Trim()
     }
 }
 $leafRows = @($rowChart.Keys | Where-Object { $rowChart[$_] -match '^B[1-8]$' })
@@ -102,7 +103,7 @@ Chk ($blocks.Count -eq 9) "mermaid blocks = $($blocks.Count) (expect 9)"
 
 # node shape:  ID["..."]  |  ID(["..."])  |  ID{"..."}   (definitions may sit inline after an edge)
 $defRe = '(?m)(?:^|[ \t|>\|])([A-Za-z_][A-Za-z0-9_]*)[ \t]*(\(\[|\[|\{)'
-$leafBlock = @{}; $leafLine2 = @{}; $classCount = @{}
+$leafBlock = @{}; $leafLine2 = @{}; $leafLine3 = @{}; $classCount = @{}
 $bi = 0
 foreach ($b in $blocks) {
     $bi++
@@ -117,6 +118,7 @@ foreach ($b in $blocks) {
         if (-not $leafBlock.ContainsKey($id)) { $leafBlock[$id] = $bi }
         $lines = $lm.Groups[2].Value -split '<br/>'
         if ($lines.Count -ge 2) { $leafLine2[$id] = $lines[1] }
+        if ($lines.Count -ge 3) { $leafLine3[$id] = $lines[2] }
     }
     if ($bi -eq 1) {
         Chk ($shape.Count -le 20) "main chart node count = $($shape.Count)"
@@ -156,21 +158,58 @@ foreach ($id in $leafBlock.Keys) { if ([int]$classCount[$id] -ne 1) { $badClass 
 Chk ($badClass.Count -eq 0) "leaves without exactly one class line: $($badClass -join ' ')"
 
 Write-Host "== index rows vs nodes =="
-$badMap = @(); $badDesc = @()
+$badMap = @(); $badDesc = @(); $badHost = @()
 foreach ($n in $leafRows) {
     $id = if ($n -eq 'principle-*') { 'L_principle_group' } else { 'L_' + ($n -replace '[^A-Za-z0-9]', '_') }
     if (-not $leafBlock.ContainsKey($id)) { $badMap += "${n}->$id missing"; continue }
     $expectBlock = [int]$rowChart[$n].Substring(1) + 1
     if ([int]$leafBlock[$id] -ne $expectBlock) { $badMap += "${n}->$id in block $($leafBlock[$id]) expected $expectBlock" }
     $d = $rowDesc[$n]
-    if ($d.EndsWith($rp)) {
-        $i = $d.LastIndexOf($lp)
-        if ($i -ge 0) { $d = $d.Substring(0, $i) }
-    }
     if ($leafLine2.ContainsKey($id) -and $d -ne $leafLine2[$id]) { $badDesc += "${n} : idx[$d] node[$($leafLine2[$id])]" }
+    # node line 3 is "<source>[ · <host requirement>]; index column 5 holds the requirement
+    $nodeHost = ''
+    if ($leafLine3.ContainsKey($id)) {
+        $parts = $leafLine3[$id] -split [char]0x00B7
+        if ($parts.Count -ge 2) { $nodeHost = $parts[1].Trim() }
+    }
+    $idxHost = $rowHost[$n]
+    if ($idxHost -eq '无') { $idxHost = '' }
+    if ($nodeHost -ne $idxHost) { $badHost += "${n} : idx[$idxHost] node[$nodeHost]" }
 }
 Chk ($badMap.Count -eq 0) "index rows without a matching leaf node: $($badMap -join ' | ')"
 Chk ($badDesc.Count -eq 0) "index description != node line 2: $($badDesc -join ' | ')"
+Chk ($badHost.Count -eq 0) "index host requirement != node line 3: $($badHost -join ' | ')"
+
+Write-Host "== body counts vs local inventory =="
+if ($haveInventory) {
+    # the manual-skill count quoted in the body must match what is installed here
+    $manualCount = $manual.Count
+    $quoted = [regex]::Match($text, '对应两个来源里 (\d+) 个只能手动调用的 skill')
+    if ($quoted.Success) {
+        Chk ([int]$quoted.Groups[1].Value -eq $manualCount) "body manual-skill count = $($quoted.Groups[1].Value) vs local $manualCount"
+    } else {
+        Chk $false "body manual-skill count not found (expected '...N 个只能手动调用的 skill')"
+    }
+    # the auto-invoked count must NOT be hardcoded: it depends on the local install
+    $hardAuto = [regex]::Match($text, 'agent 自己会调的 (\d+) 个')
+    Chk (-not $hardAuto.Success) "no hardcoded auto-skill count in body (found '$($hardAuto.Value)')"
+} else {
+    Write-Host "  SKIP (needs the skill folders)"
+}
+
+Write-Host "== embedded script copy =="
+$fence = ([string][char]96) * 3
+$openTag = $fence + 'powershell' + "`n"
+$oi = $text.IndexOf($openTag)
+if ($oi -lt 0) {
+    Chk $false "embedded copy of verify-coverage.ps1 not found"
+} else {
+    $oc = $text.IndexOf($fence, $oi + $openTag.Length)
+    $body = $text.Substring($oi + $openTag.Length, $oc - $oi - $openTag.Length)
+    $self = [System.IO.File]::ReadAllText($PSCommandPath)
+    $same = ($body.TrimEnd() -eq $self.TrimEnd())
+    Chk $same "embedded copy matches scripts\verify-coverage.ps1"
+}
 
 Write-Host "== encoding =="
 $bytes = [System.IO.File]::ReadAllBytes($Chart)

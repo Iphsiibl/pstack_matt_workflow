@@ -94,5 +94,10 @@ if ($Png -and $pass -gt 0) {
         Write-Output '  PNG  skipped: no chrome-headless-shell found. Pass -Chrome <path>.'
     }
 }
+# clean up the per-block scratch files
+Get-ChildItem $OutDir -Filter 'block*.mmd'  -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem $OutDir -Filter 'block*.svg'  -ErrorAction SilentlyContinue | Remove-Item -Force
+Get-ChildItem $OutDir -Filter 'block*.png'  -ErrorAction SilentlyContinue | Remove-Item -Force
+
 Write-Output ("render summary: pass={0} fail={1}" -f $pass, $bad)
 if ($bad -gt 0) { exit 1 }

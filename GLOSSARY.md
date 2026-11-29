@@ -20,17 +20,21 @@ _Avoid:_ 学习地图、教程、流程手册（那是另一个东西，别混�
 
 一次判断，对应图上一个判断节点。常见任务最多经过 3 个分岔。
 
-## 降级标注 (degradation tag)
+## 宿主要求 (host requirement)
 
-标在节点上的提醒：这个技能在本机宿主（OpenCode / Claude Code，本机无 Cursor）下可能不可用或降级，通常附带一个替代方案。
+标在节点第三行的提醒：这个技能需要宿主提供什么能力（具名子代理、云端 agent、某个命令行工具、某条工具链）。
+
+它只说**技能要什么**，不说**你的机器有没有**——后者随机器和宿主版本变，写进图里就是给自己埋一个会过期的结论。
+
+_Avoid:_ 把"本机可用 / 本机受限"当成技能属性
 
 ## 前置标记 (precondition marker)
 
-标在节点上的提醒：这个技能要先跑另一个技能（例如 tracker 类技能要先跑 `setup-matt-pocock-skills`）才能用。
+标在节点第三行的提醒：这个技能要先跑另一个技能（例如 tracker 类技能要先跑 `setup-matt-pocock-skills`）才能用。
 
 ## 覆盖 (coverage)
 
-图上作为叶子出现的技能集合。当前 = **80 个只能手动调用的 skill**：Matt 24 + pstack 31 + 24 条 `principle-*` 合并成的 1 个叶子 + `poteto-help` 注解（pstack 的 55 个手动技能里，24 条 principle 合成 1 个叶子 + `poteto-help` 只做注解）。
+图上作为叶子出现的技能集合。当前 = 两个来源里 **80 个只能手动调用的 skill**：Matt 24 + pstack 31 + 24 条 `principle-*` 合并成的 1 个叶子 + `poteto-help` 注解（pstack 的 55 个手动技能里，24 条 principle 合成 1 个叶子 + `poteto-help` 只做注解）。
 
 ## 手动调用 (manual invocation)
 
@@ -41,6 +45,8 @@ _Avoid:_ 学习地图、教程、流程手册（那是另一个东西，别混�
 没写 `disable-model-invocation: true` 的技能：agent 可以自己决定要不要用。选路图里**一个名字都不出现**，因为不需要人操心。
 
 _Avoid:_ 把自动调用的技能画成叶子（用户明确要求排除）
+
+注意这个数量**跟本机装了多少 skill 有关**：装得多，自动调用的就多。所以图里不写死这个数字，由复核脚本现读。
 
 ## 整包托管 (whole-package delegation)
 

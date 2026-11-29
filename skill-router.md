@@ -4,16 +4,17 @@
 >
 > **仓库** https://github.com/Iphsiibl/pstack_matt_workflow · 复核脚本 `scripts\verify-coverage.ps1`
 >
-> **覆盖** 56 个路线叶子 + 1 条注解 = 57 条，对应 80 个只能手动调用的 skill（55 个各占一个叶子，24 条 `principle-*` 原则合成 1 个叶子）。agent 自己会调的 33 个 skill 不在这张图里，你也不用管它们。
+> **覆盖** 56 个路线叶子 + 1 条注解 = 57 条，对应两个来源里 80 个只能手动调用的 skill（55 个各占一个叶子，24 条 `principle-*` 原则合成 1 个叶子）。agent 自己会调的那些 skill 不在这张图里，你也不用管它们。
 
 ## 先看这里：怎么用这张图
 
 1. 小改动（改个 typo、一次性脚本）不用往下看，直接做。
 2. 从主图的「开始一个任务」出发，沿着**粗箭头**走，最多回答 3 个问题，就会走到一张分支图（`B1`–`B8`）。
 3. 你的情况不符合粗箭头上写的那句话，就看细箭头：每条细箭头都以「什么时候才走它：」开头，写明什么情况才拐过去。
-4. 进了分支图照样先沿粗箭头走，走到头的那个绿色或橙色节点就是你要手动调用的 skill；节点第三行写着它的来源和在本机能不能用。
-5. 已经知道 skill 的名字，就直接去「索引表」按名字反查：它在哪张图、什么时候用。
-6. 节点第三行写着「受限 / 需前置 / 上游开发中 / 专用」的，先看「受限与前置清单」再动手。
+4. 进了分支图照样先沿粗箭头走，走到头的那个绿色或橙色节点就是你要手动调用的 skill。
+5. 节点第三行写着这个 skill 需要什么宿主能力；**你自己的宿主给不给，自己判断**，缺了会怎样见「宿主能力要求」。
+6. 已经知道 skill 的名字，就直接去「索引表」按名字反查：它在哪张图、什么时候用、需要什么。
+7. 拿不准用哪个 skill，就调 `ask-matt`，它会替你挑。
 
 ## 我现在要做 X，用哪个？
 
@@ -44,20 +45,27 @@
 | 橙色节点 | pstack 的 skill（31 个） |
 | 黄色节点 | `principle-*` 原则合集（24 条合成 1 个叶子） |
 | 浅蓝节点 | 分支图的入口，或者「接着去另一张图」的交接点 |
-| 节点第三行 `来源 · 状态` | 来源后面是状态，状态的含义见下一张表 |
+| 节点第三行 `来源 · 宿主要求` | 来源后面写这个 skill 需要什么宿主能力；只写来源就是没有额外要求 |
 | 虚线框 | 不调 skill 的出口：自己直接做，或者直接收工 |
-| ⚠ | 在本机可能不可用或降级，替代办法见「受限与前置清单」 |
 
-**状态怎么看**
+**宿主要求怎么看**
 
-| 状态 | 意思 |
+节点第三行写的是**这个 skill 需要什么**，不是「你机器上能不能用」。你的宿主给不给，你自己对照；每种要求缺了会怎样、有什么替代，见「宿主能力要求」。
+
+| 宿主要求 | 意思 |
 |---|---|
-| OpenCode 可用 | 在 OpenCode 里直接调就行 |
-| 上游开发中 | 上游把它标成 in-progress，行为可能还会变 |
-| 需前置：… | 得先把那件事做完才能用，见「受限与前置清单」 |
-| ⚠ 本机受限 | 它依赖的能力本机没有（Cursor 才有的功能，或者没装的配套 agent），可能不可用或降级 |
-| Claude 专用 | 靠 Claude Code 的命令行才跑得通 |
-| 需视频工具 / 需 TLA+ 工具 | 要另装工具链才能用 |
+| 无额外要求 | 只依赖 Agent Skills 格式，任何支持这个格式的宿主都能调 |
+| 需 Cursor 子代理 | 要 spawn Cursor 的具名子代理（`subagent_type`）。别的宿主没有这个参数，这一步就得换写法 |
+| 需 Cursor 云代理 | 要 Cursor 的云端 agent（`environment: "cloud"` 一类）。本地跑不了 |
+| 需 Cursor 内置 create-skill | 要用 Cursor 内置的 `create-skill` 来写 skill。别的主机上没有这个内置物 |
+| 需 Cursor Automations API | 要 Cursor 的 Automations 面板与 webhook receiver key |
+| 需 Cursor 转录文件 | 要读 Cursor 存的对话转录（`~/.cursor/projects/…/agent-transcripts/`） |
+| 需 Claude Code 命令行 | 靠 `claude --bg` 起后台 agent，只有装了 Claude Code 才行 |
+| 需先配 tracker | 要先跑过 `setup-matt-pocock-skills`，把 tracker 和标签词表配好 |
+| 需先有 spec 或票 | 要先有 `to-spec` / `to-tickets` 的产出 |
+| 需 TLA+ 工具链 | 要另装 TLC、Java 与一个能跑 TypeScript 的运行时 |
+| 需视频渲染工具 | 要能把幻灯片渲成带字幕的视频 |
+| 上游开发中 | 上游把它放在 in-progress 目录里，行为可能还会变 |
 
 **几个绕不开的词**
 
@@ -111,18 +119,18 @@ flowchart TD
 flowchart TD
   B1(["B1 · 把问题想清楚"]) ==> Q1{"是没看懂对方的话，<br/>还是自己心里还没想清楚？"}
   Q1 ==>|自己没想清楚| Q2{"先对一下目标，<br/>还是任务已经清楚、想把它问透？"}
-  Q2 ==>|先对一下目标| L_in_your_own_words["in-your-own-words<br/>复述我的目标，确认我们说的是一件事<br/>pstack · OpenCode 可用"]
-  Q2 -->|什么时候才走它：任务有了，想把它改得更好| L_sharpen["sharpen<br/>把任务做深而不是做大，重写提示词<br/>pstack · OpenCode 可用"]
+  Q2 ==>|先对一下目标| L_in_your_own_words["in-your-own-words<br/>复述我的目标，确认我们说的是一件事<br/>pstack"]
+  Q2 -->|什么时候才走它：任务有了，想把它改得更好| L_sharpen["sharpen<br/>把任务做深而不是做大，重写提示词<br/>pstack"]
   Q2 -->|什么时候才走它：计划有了，想被问透| Q3{"问一次就够，<br/>还是要边问边留档？"}
-  Q3 ==>|问一次就够| L_grill_me["grill-me<br/>一次性高强度拷问计划或设计<br/>Matt · OpenCode 可用"]
-  Q3 -->|什么时候才走它：边问边出 ADR 和术语表| L_grill_with_docs["grill-with-docs<br/>拷问的同时要产出 ADR 与术语表<br/>Matt · OpenCode 可用"]
-  Q3 -->|什么时候才走它：我答不全，得请别人填| L_to_questionnaire["to-questionnaire<br/>决定答不全，做成问卷给别人填<br/>Matt · OpenCode 可用"]
+  Q3 ==>|问一次就够| L_grill_me["grill-me<br/>一次性高强度拷问计划或设计；不在工作目录里时用这个，它不落盘<br/>Matt"]
+  Q3 -->|什么时候才走它：边问边出 ADR 和术语表| L_grill_with_docs["grill-with-docs<br/>拷问的同时要产出 ADR 与术语表；在工作目录里时用这个<br/>Matt"]
+  Q3 -->|什么时候才走它：我答不全，得请别人填| L_to_questionnaire["to-questionnaire<br/>决定答不全，做成问卷给别人填<br/>Matt"]
   Q1 -->|什么时候才走它：没看懂对方的话| Q4{"想要它怎么重讲？"}
-  Q4 ==>|原样重讲一遍| L_wait_what["wait-what<br/>上一条消息没接住，让它重讲一遍<br/>Matt · OpenCode 可用"]
-  Q4 -->|什么时候才走它：换成大白话| L_bro["bro<br/>把上一条消息用大白话复述一遍<br/>pstack · OpenCode 可用"]
-  B1 -->|什么时候才走它：不知道这个领域管它叫什么| L_reframe["reframe<br/>换个领域的行话重讲这件事<br/>pstack · OpenCode 可用"]
-  B1 -->|什么时候才走它：想学会一个技能或概念| L_teach["teach<br/>教会我一个技能或概念<br/>Matt · OpenCode 可用"]
-  B1 -->|什么时候才走它：不知道该用 Matt 的哪个技能| L_ask_matt["ask-matt<br/>不知道该用 Matt 的哪个技能<br/>Matt · OpenCode 可用"]
+  Q4 ==>|原样重讲一遍| L_wait_what["wait-what<br/>上一条消息没接住，让它重讲一遍<br/>Matt"]
+  Q4 -->|什么时候才走它：换成大白话| L_bro["bro<br/>把上一条消息用大白话复述一遍<br/>pstack"]
+  B1 -->|什么时候才走它：不知道这个领域管它叫什么| L_reframe["reframe<br/>换个领域的行话重讲这件事；并用这些词重写需求描述<br/>pstack"]
+  B1 -->|什么时候才走它：想学会一个技能或概念| L_teach["teach<br/>教会我一个技能或概念；当前目录就是工作区<br/>Matt"]
+  B1 -->|什么时候才走它：不知道该用 Matt 的哪个技能| L_ask_matt["ask-matt<br/>不知道该用 Matt 的哪个技能或哪条流程<br/>Matt"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -145,10 +153,10 @@ flowchart TD
 ```mermaid
 flowchart TD
   B2(["B2 · 找答案与事实"]) ==> Q1{"你想弄明白的是哪一种？"}
-  Q1 ==>|这段代码怎么跑的、东西该放哪| L_how["how<br/>这代码怎么跑的、放哪合适<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：想知道当初为什么这么选| L_why["why<br/>当初为什么这么选、复盘原因<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：大迁移、多段改动，要一份能事后检查的作战手册| L_figure_it_out["figure-it-out<br/>没有现成路数可套的大活：做一份能照着走、能审计的作战手册<br/>pstack · OpenCode 可用"]
-  B2 -->|什么时候才走它：问题大，要派一批子代理分头去查| L_chief_of_staff["chief-of-staff<br/>派一批子代理去查并沉淀成 wiki<br/>Matt · 上游开发中"]
+  Q1 ==>|这段代码怎么跑的、东西该放哪| L_how["how<br/>这代码怎么跑的、放哪合适、是不是放对了层；改代码前的架构讲解<br/>pstack · 需 Cursor 子代理"]
+  Q1 -->|什么时候才走它：想知道当初为什么这么选| L_why["why<br/>当初为什么这么选、复盘原因；设计取舍、回归、复盘、有数据支撑的阈值<br/>pstack"]
+  Q1 -->|什么时候才走它：大迁移、多段改动，要一份能事后检查的作战手册| L_figure_it_out["figure-it-out<br/>没有现成路数可套的大活：做一份能照着走、能审计的作战手册；大规模迁移、多部分大改动，或人离开后回头审的活<br/>pstack"]
+  B2 -->|什么时候才走它：问题大，要派一批子代理分头去查| L_chief_of_staff["chief-of-staff<br/>派一批子代理去查并沉淀成 wiki，下次会话能接上<br/>Matt"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -172,18 +180,18 @@ flowchart TD
 flowchart TD
   B3(["B3 · 大任务与一堆待办"]) ==> Q1{"这件事，一次对话装得下吗？"}
   Q1 ==>|装得下，分几步就能做完| Q2{"这个仓库配过 tracker 了吗？"}
-  Q2 ==>|配过了| L_to_spec["to-spec<br/>把当前对话合成 spec 发到 tracker<br/>Matt · 需前置：先配 tracker"]
-  L_to_spec ==>|spec 写好了，切成票| L_to_tickets["to-tickets<br/>把 spec 切成带阻塞边的票<br/>Matt · 需前置：先配 tracker"]
-  Q2 -->|什么时候才走它：还没配，这是第一次在这个仓库用| L_setup_matt_pocock_skills["setup-matt-pocock-skills<br/>仓库还没配 tracker，先配<br/>Matt · OpenCode 可用"]
+  Q2 ==>|配过了| L_to_spec["to-spec<br/>把当前对话合成 spec 发到 tracker；不访谈，只合成你已经讨论过的<br/>Matt · 需先配 tracker"]
+  L_to_spec ==>|spec 写好了，切成票| L_to_tickets["to-tickets<br/>把 spec 切成带阻塞边的票；计划、spec 或当前对话都能切，本地写成文件，发到真 tracker 则用原生阻塞关系<br/>Matt · 需先配 tracker"]
+  Q2 -->|什么时候才走它：还没配，这是第一次在这个仓库用| L_setup_matt_pocock_skills["setup-matt-pocock-skills<br/>仓库还没配 tracker，先配；配 issue tracker、triage 标签词表、领域文档布局三样<br/>Matt"]
   L_setup_matt_pocock_skills ==>|配好了，接着写 spec| L_to_spec
   L_to_tickets ==> HANDOFF_B4(["↪ 拿着票去 B4 · 动手写代码"])
-  Q1 -->|什么时候才走它：装不下，要好几次对话才做得完| L_wayfinder["wayfinder<br/>大到一次 session 装不下，画成决策票地图<br/>Matt · 需前置：先配 tracker"]
-  B3 -->|什么时候才走它：手上有一堆 issue 和外部合并请求要处理| L_triage["triage<br/>把 issue 与外部合并请求过一遍状态机<br/>Matt · 需前置：先配 tracker"]
-  B3 -->|什么时候才走它：要跑很久、没人盯着，想留下决策记录| L_show_me_your_work["show-me-your-work<br/>跑很久没人看着，要留决策轨迹<br/>pstack · OpenCode 可用"]
-  B3 -->|什么时候才走它：多阶段的大任务没人盯得住，想整段交出去| L_poteto_mode["poteto-mode<br/>多阶段大任务，没人盯得住时整段交出去<br/>pstack · ⚠ 本机受限"]
+  Q1 -->|什么时候才走它：装不下，要好几次对话才做得完| L_wayfinder["wayfinder<br/>大到一次 session 装不下，画成决策票地图；一张张解到路清楚为止，一次会话只解一张票<br/>Matt · 需先配 tracker"]
+  B3 -->|什么时候才走它：手上有一堆 issue 和外部合并请求要处理| L_triage["triage<br/>把 issue 与外部合并请求过一遍状态机；分类、验证、必要时拷问，写成 agent 能接手的 brief<br/>Matt · 需先配 tracker"]
+  B3 -->|什么时候才走它：要跑很久、没人盯着，想留下决策记录| L_show_me_your_work["show-me-your-work<br/>跑很久没人看着，要留决策轨迹；每个决策一行 TSV，写了什么、为什么、证据、结果<br/>pstack · 需 Cursor 转录文件"]
+  B3 -->|什么时候才走它：多阶段的大任务没人盯得住，想整段交出去| L_poteto_mode["poteto-mode<br/>多阶段大任务，没人盯得住时整段交出去；pstack 的整套做事风格：简洁回复、刻意用子代理、不带 AI 腔、简单代码、验证过的工作<br/>pstack · 需 Cursor 子代理与云代理"]
   B3 -->|什么时候才走它：想几路同时做| Q3{"几路各做各的，<br/>还是做同一件事？"}
-  Q3 ==>|切成几片同时做，最后汇总成一份报告| L_swarm["swarm<br/>把一件事切成几片并行做，最后汇总成一份报告<br/>pstack · ⚠ 本机受限"]
-  Q3 -->|什么时候才走它：同一件事做几版，挑一版再把别版的优点拼进来| L_arena["arena<br/>同一任务想看多种实现再挑<br/>pstack · ⚠ 本机受限"]
+  Q3 ==>|切成几片同时做，最后汇总成一份报告| L_swarm["swarm<br/>把一件事切成几片并行做，最后汇总成一份报告；也支持竞速、混合赛制、探索<br/>pstack · 需 Cursor 云代理"]
+  Q3 -->|什么时候才走它：同一件事做几版，挑一版再把别版的优点拼进来| L_arena["arena<br/>同一任务想看多种实现再挑，把落选方案的优点嫁接回选中的那版<br/>pstack · 需 Cursor 子代理"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -206,13 +214,13 @@ flowchart TD
 ```mermaid
 flowchart TD
   B4(["B4 · 动手写代码"]) ==> Q1{"写之前，要先把接口、类型<br/>和模块结构定下来吗？"}
-  Q1 ==>|要，免得一上来就写歪| L_architect["architect<br/>先定接口、签名与模块结构<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：不用，只是要改 ts 或 tsx| L_typescript_best_practices["typescript-best-practices<br/>要改 ts 或 tsx<br/>pstack · OpenCode 可用"]
+  Q1 ==>|要，免得一上来就写歪| L_architect["architect<br/>先定接口、签名与模块结构；怕一上来就写歪时<br/>pstack"]
+  Q1 -->|什么时候才走它：不用，只是要改 ts 或 tsx| L_typescript_best_practices["typescript-best-practices<br/>要改 ts 或 tsx；读或改任何 `.ts`、`.tsx` 文件都算<br/>pstack"]
   Q1 -->|什么时候才走它：不用，直接写| DO["✍ 直接写，不调 skill<br/>写完回到主图的第 3 问"]
   B4 -->|什么时候才走它：手里已经有 spec 或票| Q2{"按 spec 加票一把做完，<br/>还是一次只做一张？"}
-  Q2 ==>|一把做完| L_implement_spec["implement-spec<br/>按 spec 加 tickets 一把实现<br/>Matt · 需前置：先有 spec 或票"]
-  Q2 -->|什么时候才走它：一次只做一张| L_implement["implement<br/>按 spec 或票实现一件工作<br/>Matt · 需前置：先有 spec 或票"]
-  B4 -->|什么时候才走它：给自己的 bot 做一个网页或面板界面| L_make_bot_ui["make-bot-ui<br/>给自己的 bot 做一个网页/面板界面<br/>pstack · ⚠ 本机受限"]
+  Q2 ==>|一把做完| L_implement_spec["implement-spec<br/>按 spec 加 tickets 一把实现；票当任务图并行跑，落在同一条集成分支上<br/>Matt · 需先有 spec 或票"]
+  Q2 -->|什么时候才走它：一次只做一张| L_implement["implement<br/>按 spec 或票实现一件工作；一次一张票<br/>Matt · 需先有 spec 或票"]
+  B4 -->|什么时候才走它：给自己的 bot 做一个网页或面板界面| L_make_bot_ui["make-bot-ui<br/>给自己的 bot 做一个网页/面板界面<br/>pstack · 需 Cursor Automations API"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -236,11 +244,11 @@ flowchart TD
 ```mermaid
 flowchart TD
   B5(["B5 · 改完挑毛病"]) ==> Q1{"想怎么查一遍？"}
-  Q1 ==>|让几个模型轮流挑刺，只报告、不动手改| L_interrogate["interrogate<br/>多模型挑刺这份 diff<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：怕连带弄坏别的地方| L_blast_radius["blast-radius<br/>这次改动会连带动到哪儿<br/>pstack · OpenCode 可用"]
-  B5 -->|什么时候才走它：同一个错 agent 犯了不止一次| L_correct["correct<br/>找出这个仓库里反复踩的坑，让它不可能再犯<br/>pstack · OpenCode 可用"]
-  B5 -->|什么时候才走它：注释写得烂| L_no_comments["no-comments<br/>注释写得烂<br/>pstack · ⚠ 本机受限"]
-  B5 -->|什么时候才走它：想把整个代码库整理成深模块| L_improve_codebase_architecture["improve-codebase-architecture<br/>整个代码库想变深<br/>Matt · OpenCode 可用"]
+  Q1 ==>|让几个模型轮流挑刺，只报告、不动手改| L_interrogate["interrogate<br/>多模型挑刺这份改动或设计；只有跑得出来的发现才算数，只报告不改代码<br/>pstack"]
+  Q1 -->|什么时候才走它：怕连带弄坏别的地方| L_blast_radius["blast-radius<br/>这次改动会连带动到哪儿；靠真跑一遍代码证明它安全，不是写一段话<br/>pstack"]
+  B5 -->|什么时候才走它：同一个错 agent 犯了不止一次| L_correct["correct<br/>找出这个仓库里反复踩的坑，让它不可能再犯；按架构→类型→lint→测试的顺序，文档最后写，每条检查要能在一个真实的老错误上失败<br/>pstack"]
+  B5 -->|什么时候才走它：注释写得烂| L_no_comments["no-comments<br/>注释写得烂；派 Comment Sicko 子代理挑，只修被采纳的发现<br/>pstack · 需 Cursor 子代理"]
+  B5 -->|什么时候才走它：想把整个代码库整理成深模块| L_improve_codebase_architecture["improve-codebase-architecture<br/>整个代码库想变深；先扫出一份 HTML 报告，再挑一个深入拷问<br/>Matt"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -263,19 +271,19 @@ flowchart TD
 ```mermaid
 flowchart TD
   B6(["B6 · 写文档、交接与追进度"]) ==> Q1{"要写的是什么？"}
-  Q1 ==>|给人看的技术文档、README、commit message| L_technical_writing["technical-writing<br/>写给人看的技术文档<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：把这次对话交给下一个 agent 接着干| L_handoff["handoff<br/>把当前对话压成交接文档<br/>Matt · OpenCode 可用"]
-  L_handoff -->|什么时候才走它：用的是 Claude Code，想直接丢给后台 agent| L_claude_handoff["claude-handoff<br/>直接交给一个后台新 agent 接着干<br/>Matt · Claude 专用"]
+  Q1 ==>|给人看的技术文档、README、commit message| L_technical_writing["technical-writing<br/>写给人看的技术文档；Diátaxis 结构、Google 句式、STE 指令规则、Global English 语法<br/>pstack"]
+  Q1 -->|什么时候才走它：把这次对话交给下一个 agent 接着干| L_handoff["handoff<br/>把当前对话压成交接文档<br/>Matt"]
+  L_handoff -->|什么时候才走它：用的是 Claude Code，想直接丢给后台 agent| L_claude_handoff["claude-handoff<br/>直接交给一个后台新 agent 接着干<br/>Matt · 需 Claude Code 命令行"]
   Q1 -->|什么时候才走它：写文章| Q2{"素材有了吗？"}
-  Q2 ==>|还没有，先挖素材| L_writing_fragments["writing-fragments<br/>写文章·还没头绪：先挖素材<br/>Matt · 上游开发中"]
-  Q2 -->|什么时候才走它：有了，一段一段写成文章| L_writing_shape["writing-shape<br/>写文章·素材有了：一段一段写成文章<br/>Matt · 上游开发中"]
-  Q2 -->|什么时候才走它：有了，先给文章搭 beat 骨架| L_writing_beats["writing-beats<br/>写文章·素材有了：先给文章搭 beat 骨架<br/>Matt · 上游开发中"]
+  Q2 ==>|还没有，先挖素材| L_writing_fragments["writing-fragments<br/>写文章·还没头绪：先挖素材；不定结构<br/>Matt"]
+  Q2 -->|什么时候才走它：有了，一段一段写成文章| L_writing_shape["writing-shape<br/>写文章·素材有了：一段一段写成文章<br/>Matt"]
+  Q2 -->|什么时候才走它：有了，先给文章搭 beat 骨架| L_writing_beats["writing-beats<br/>写文章·素材有了：先给文章搭 beat 骨架；每个词先落地再用<br/>Matt"]
   B6 -->|什么时候才走它：离开了一会儿或换了会话，想追上之前的进度| Q3{"还在同一段对话里，<br/>还是已经换了会话？"}
-  Q3 ==>|同一段对话，看文字加小图| L_ketchup["ketchup<br/>要追上这次对话的进度<br/>pstack · OpenCode 可用"]
-  Q3 -->|什么时候才走它：同一段对话，还要一段带字幕的视频| L_ketchup_video["ketchup-video<br/>追进度并且要视频<br/>pstack · 需视频工具"]
-  Q3 -->|什么时候才走它：换了会话，要从聊天记录里把上下文找回来| L_recall["recall<br/>找回之前的工作上下文<br/>pstack · OpenCode 可用"]
-  B6 -->|什么时候才走它：只是想去掉文字里的 AI 腔| L_unslop["unslop<br/>只是想去掉 AI 腔<br/>pstack · OpenCode 可用"]
-  B6 -->|什么时候才走它：这次做完了，想复盘| L_retro["retro<br/>复盘一次编码 session<br/>Matt · OpenCode 可用"]
+  Q3 ==>|同一段对话，看文字加小图| L_ketchup["ketchup<br/>要追上这次对话的进度；列出每一件等我拍板的事和它需要我判断什么<br/>pstack"]
+  Q3 -->|什么时候才走它：同一段对话，还要一段带字幕的视频| L_ketchup_video["ketchup-video<br/>追进度并且要视频；换成一段带字幕的短视频<br/>pstack · 需视频渲染工具"]
+  Q3 -->|什么时候才走它：换了会话，要从聊天记录里把上下文找回来| L_recall["recall<br/>找回之前的工作上下文；聊天记录、当前状态、共享记录（用户反馈、历史修复、事故）合起来<br/>pstack · 需 Cursor 转录文件"]
+  B6 -->|什么时候才走它：只是想去掉文字里的 AI 腔| L_unslop["unslop<br/>只是想去掉 AI 腔<br/>pstack"]
+  B6 -->|什么时候才走它：这次做完了，想复盘| L_retro["retro<br/>复盘一次编码 session<br/>Matt"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -296,11 +304,11 @@ flowchart TD
 ```mermaid
 flowchart TD
   B7(["B7 · 搭自己的工作流"]) ==> Q1{"你想固化下来的是什么？"}
-  Q1 ==>|我的偏好和工作习惯| L_automate_me["automate-me<br/>把我的偏好固化成 mode 技能<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：我想建的工作流，先被问清楚规格| L_loop_me["loop-me<br/>把我想建的工作流规格问出来<br/>Matt · 上游开发中"]
-  Q1 -->|什么时候才走它：一整条自动化产线| L_software_factory["software-factory<br/>设计一条自动化产线<br/>Matt · 上游开发中"]
-  B7 -->|什么时候才走它：TS 仓库，想让每个包变成深模块| L_setup_ts_deep_modules["setup-ts-deep-modules<br/>让 TS 包变成深模块<br/>Matt · 上游开发中"]
-  B7 -->|什么时候才走它：想把这次对话里的教训写回某个 skill| L_reflect["reflect<br/>把这次的教训固化到某个技能上<br/>pstack · OpenCode 可用"]
+  Q1 ==>|我的偏好和工作习惯| L_automate_me["automate-me<br/>把我的偏好固化成 mode 技能；建或改已有的 `-mode` 技能<br/>pstack · 需 Cursor 内置 create-skill"]
+  Q1 -->|什么时候才走它：我想建的工作流，先被问清楚规格| L_loop_me["loop-me<br/>把我想建的工作流规格问出来<br/>Matt"]
+  Q1 -->|什么时候才走它：一整条自动化产线| L_software_factory["software-factory<br/>设计一条自动化产线；它是这套产线的共享词汇表<br/>Matt"]
+  B7 -->|什么时候才走它：TS 仓库，想让每个包变成深模块| L_setup_ts_deep_modules["setup-ts-deep-modules<br/>让 TS 包变成深模块；用 dependency-cruiser 实现，实现藏进子目录、只经入口文件可达<br/>Matt"]
+  B7 -->|什么时候才走它：想把这次对话里的教训写回某个 skill| L_reflect["reflect<br/>把这次的教训固化到某个技能上；落到某个既有 skill 的具体改动上<br/>pstack"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -323,15 +331,15 @@ flowchart TD
 ```mermaid
 flowchart TD
   B8(["B8 · 自动验证与数字核验"]) ==> Q1{"想怎么证明它是对的？"}
-  Q1 ==>|写个验证技能，像用户一样把应用跑一遍| L_create_verification_skill["create-verification-skill<br/>要长期自动验证<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：要形式化地证明不变量（并发、状态机这类）| L_create_formal_verification_skill["create-formal-verification-skill<br/>要形式化不变量<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：验证技能建过了，跟不上代码了| L_maintain_verification_skill["maintain-verification-skill<br/>验证技能跟不上代码了<br/>pstack · OpenCode 可用"]
-  Q1 -->|什么时候才走它：正式验证建过了，代码改了要重新对齐| L_maintain_formal_verification_skill["maintain-formal-verification-skill<br/>正式验证要重新对齐代码<br/>pstack · OpenCode 可用"]
+  Q1 ==>|写个验证技能，像用户一样把应用跑一遍| L_create_verification_skill["create-verification-skill<br/>要长期自动验证：项目没有任何脚本化手段能证明 UI、CLI 或服务行为时<br/>pstack"]
+  Q1 -->|什么时候才走它：要形式化地证明不变量（并发、状态机这类）| L_create_formal_verification_skill["create-formal-verification-skill<br/>要形式化不变量：并发、重试、状态机、解析器或不安全代码，测试够不着但 bug 代价最高的地方<br/>pstack"]
+  Q1 -->|什么时候才走它：验证技能建过了，跟不上代码了| L_maintain_verification_skill["maintain-verification-skill<br/>验证技能跟不上代码了；定期体检验证技能和 feature map，最多提一个合并请求<br/>pstack"]
+  Q1 -->|什么时候才走它：正式验证建过了，代码改了要重新对齐| L_maintain_formal_verification_skill["maintain-formal-verification-skill<br/>正式验证要重新对齐代码；并分清每个失败是验证漂移还是代码有 bug<br/>pstack"]
   B8 -->|什么时候才走它：要对外报一个性能数字| Q2{"这个数字经得起别人复查吗？"}
-  Q2 ==>|不确定，先审一遍| L_benchmark_checklist["benchmark-checklist<br/>这个性能数字可信吗<br/>pstack · OpenCode 可用"]
+  Q2 ==>|不确定，先审一遍| L_benchmark_checklist["benchmark-checklist<br/>这个性能数字可信吗：限流、调参、极限、错误、可复现性、相关性、有没有真在跑<br/>pstack"]
   Q2 -->|什么时候才走它：怎么测的、测了几次都有记录，直接报| DO["✍ 不调 skill<br/>把数字连同测法一起报出去"]
-  B8 -->|什么时候才走它：状态流转画不对| L_statechart["statechart<br/>状态流转画不对<br/>pstack · 需 TLA+ 工具"]
-  B8 -->|什么时候才走它：想翻翻那 24 条原则| L_principle_group["principle-*<br/>24 条原则的合集：多数是别的技能的前置<br/>pstack · OpenCode 可用"]
+  B8 -->|什么时候才走它：状态流转画不对| L_statechart["statechart<br/>状态流转画不对；给它一个 TLA+ 模型，它画成 Mermaid 状态图并给出每个状态的最短违规路径<br/>pstack · 需 TLA+ 工具链"]
+  B8 -->|什么时候才走它：想翻翻那 24 条原则| L_principle_group["principle-*<br/>24 条原则的合集，多数是别的技能的前置；每条也可以单独 `/principle-<name>` 调<br/>pstack"]
   classDef judge fill:#ffffff,stroke:#333333,stroke-width:2px,color:#111111
   classDef exit fill:#f2f2f2,stroke:#999999,stroke-dasharray:5 3,color:#333333
   classDef chart fill:#eef3ff,stroke:#3355aa,color:#111111
@@ -352,67 +360,67 @@ flowchart TD
 
 ## 索引表
 
-按名字排序，用来反查。`形式` = 叶子（图上的路线终点）或 注解（只说明，不占路线）。`图` 是它所在的分支图。`什么时候用` 后面括号里是状态，没有括号的就是 OpenCode 可用。
+按名字排序，用来反查。`形式` = 叶子（图上的路线终点）或 注解（只说明，不占路线）。`图` 是它所在的分支图。`什么时候用` 与图上节点第二行逐字相同，后面补的是上游 description 里的边界条件。`宿主要求` 说明这个 skill 需要宿主提供什么，与图上节点第三行逐字相同；「无」表示没有额外要求。
 
-| 技能 | 形式 | 图 | 什么时候用 | 来源 |
-|---|---|---|---|---|
-| `architect` | 叶子 | B4 | 先定接口、签名与模块结构 | pstack |
-| `arena` | 叶子 | B3 | 同一任务想看多种实现再挑（⚠ 本机受限） | pstack |
-| `ask-matt` | 叶子 | B1 | 不知道该用 Matt 的哪个技能 | Matt |
-| `automate-me` | 叶子 | B7 | 把我的偏好固化成 mode 技能 | pstack |
-| `benchmark-checklist` | 叶子 | B8 | 这个性能数字可信吗 | pstack |
-| `blast-radius` | 叶子 | B5 | 这次改动会连带动到哪儿 | pstack |
-| `bro` | 叶子 | B1 | 把上一条消息用大白话复述一遍 | pstack |
-| `chief-of-staff` | 叶子 | B2 | 派一批子代理去查并沉淀成 wiki（上游开发中） | Matt |
-| `claude-handoff` | 叶子 | B6 | 直接交给一个后台新 agent 接着干（Claude 专用） | Matt |
-| `correct` | 叶子 | B5 | 找出这个仓库里反复踩的坑，让它不可能再犯 | pstack |
-| `create-formal-verification-skill` | 叶子 | B8 | 要形式化不变量 | pstack |
-| `create-verification-skill` | 叶子 | B8 | 要长期自动验证 | pstack |
-| `figure-it-out` | 叶子 | B2 | 没有现成路数可套的大活：做一份能照着走、能审计的作战手册 | pstack |
-| `grill-me` | 叶子 | B1 | 一次性高强度拷问计划或设计 | Matt |
-| `grill-with-docs` | 叶子 | B1 | 拷问的同时要产出 ADR 与术语表 | Matt |
-| `handoff` | 叶子 | B6 | 把当前对话压成交接文档 | Matt |
-| `how` | 叶子 | B2 | 这代码怎么跑的、放哪合适 | pstack |
-| `implement` | 叶子 | B4 | 按 spec 或票实现一件工作（需前置：先有 spec 或票） | Matt |
-| `implement-spec` | 叶子 | B4 | 按 spec 加 tickets 一把实现（需前置：先有 spec 或票） | Matt |
-| `improve-codebase-architecture` | 叶子 | B5 | 整个代码库想变深 | Matt |
-| `in-your-own-words` | 叶子 | B1 | 复述我的目标，确认我们说的是一件事 | pstack |
-| `interrogate` | 叶子 | B5 | 多模型挑刺这份 diff | pstack |
-| `ketchup` | 叶子 | B6 | 要追上这次对话的进度 | pstack |
-| `ketchup-video` | 叶子 | B6 | 追进度并且要视频（需视频工具） | pstack |
-| `loop-me` | 叶子 | B7 | 把我想建的工作流规格问出来（上游开发中） | Matt |
-| `maintain-formal-verification-skill` | 叶子 | B8 | 正式验证要重新对齐代码 | pstack |
-| `maintain-verification-skill` | 叶子 | B8 | 验证技能跟不上代码了 | pstack |
-| `make-bot-ui` | 叶子 | B4 | 给自己的 bot 做一个网页/面板界面（⚠ 本机受限） | pstack |
-| `no-comments` | 叶子 | B5 | 注释写得烂（⚠ 本机受限） | pstack |
-| `poteto-help` | 注解 | — | 想看 pstack 自己推荐哪套打法（playbook）或哪条原则 | pstack |
-| `poteto-mode` | 叶子 | B3 | 多阶段大任务，没人盯得住时整段交出去（⚠ 本机受限） | pstack |
-| `principle-*` | 叶子 | B8 | 24 条原则的合集：多数是别的技能的前置 | pstack |
-| `recall` | 叶子 | B6 | 找回之前的工作上下文 | pstack |
-| `reflect` | 叶子 | B7 | 把这次的教训固化到某个技能上 | pstack |
-| `reframe` | 叶子 | B1 | 换个领域的行话重讲这件事 | pstack |
-| `retro` | 叶子 | B6 | 复盘一次编码 session | Matt |
-| `setup-matt-pocock-skills` | 叶子 | B3 | 仓库还没配 tracker，先配 | Matt |
-| `setup-ts-deep-modules` | 叶子 | B7 | 让 TS 包变成深模块（上游开发中） | Matt |
-| `sharpen` | 叶子 | B1 | 把任务做深而不是做大，重写提示词 | pstack |
-| `show-me-your-work` | 叶子 | B3 | 跑很久没人看着，要留决策轨迹 | pstack |
-| `software-factory` | 叶子 | B7 | 设计一条自动化产线（上游开发中） | Matt |
-| `statechart` | 叶子 | B8 | 状态流转画不对（需 TLA+ 工具） | pstack |
-| `swarm` | 叶子 | B3 | 把一件事切成几片并行做，最后汇总成一份报告（⚠ 本机受限） | pstack |
-| `teach` | 叶子 | B1 | 教会我一个技能或概念 | Matt |
-| `technical-writing` | 叶子 | B6 | 写给人看的技术文档 | pstack |
-| `to-questionnaire` | 叶子 | B1 | 决定答不全，做成问卷给别人填 | Matt |
-| `to-spec` | 叶子 | B3 | 把当前对话合成 spec 发到 tracker（需前置：先配 tracker） | Matt |
-| `to-tickets` | 叶子 | B3 | 把 spec 切成带阻塞边的票（需前置：先配 tracker） | Matt |
-| `triage` | 叶子 | B3 | 把 issue 与外部合并请求过一遍状态机（需前置：先配 tracker） | Matt |
-| `typescript-best-practices` | 叶子 | B4 | 要改 ts 或 tsx | pstack |
-| `unslop` | 叶子 | B6 | 只是想去掉 AI 腔 | pstack |
-| `wait-what` | 叶子 | B1 | 上一条消息没接住，让它重讲一遍 | Matt |
-| `wayfinder` | 叶子 | B3 | 大到一次 session 装不下，画成决策票地图（需前置：先配 tracker） | Matt |
-| `why` | 叶子 | B2 | 当初为什么这么选、复盘原因 | pstack |
-| `writing-beats` | 叶子 | B6 | 写文章·素材有了：先给文章搭 beat 骨架（上游开发中） | Matt |
-| `writing-fragments` | 叶子 | B6 | 写文章·还没头绪：先挖素材（上游开发中） | Matt |
-| `writing-shape` | 叶子 | B6 | 写文章·素材有了：一段一段写成文章（上游开发中） | Matt |
+| 技能 | 形式 | 图 | 什么时候用 | 宿主要求 | 来源 |
+|---|---|---|---|---|---|
+| `architect` | 叶子 | B4 | 先定接口、签名与模块结构；怕一上来就写歪时 | 无 | pstack |
+| `arena` | 叶子 | B3 | 同一任务想看多种实现再挑，把落选方案的优点嫁接回选中的那版 | 需 Cursor 子代理 | pstack |
+| `ask-matt` | 叶子 | B1 | 不知道该用 Matt 的哪个技能或哪条流程 | 无 | Matt |
+| `automate-me` | 叶子 | B7 | 把我的偏好固化成 mode 技能；建或改已有的 `-mode` 技能 | 需 Cursor 内置 create-skill | pstack |
+| `benchmark-checklist` | 叶子 | B8 | 这个性能数字可信吗：限流、调参、极限、错误、可复现性、相关性、有没有真在跑 | 无 | pstack |
+| `blast-radius` | 叶子 | B5 | 这次改动会连带动到哪儿；靠真跑一遍代码证明它安全，不是写一段话 | 无 | pstack |
+| `bro` | 叶子 | B1 | 把上一条消息用大白话复述一遍 | 无 | pstack |
+| `chief-of-staff` | 叶子 | B2 | 派一批子代理去查并沉淀成 wiki，下次会话能接上 | 无 | Matt |
+| `claude-handoff` | 叶子 | B6 | 直接交给一个后台新 agent 接着干 | 需 Claude Code 命令行 | Matt |
+| `correct` | 叶子 | B5 | 找出这个仓库里反复踩的坑，让它不可能再犯；按架构→类型→lint→测试的顺序，文档最后写，每条检查要能在一个真实的老错误上失败 | 无 | pstack |
+| `create-formal-verification-skill` | 叶子 | B8 | 要形式化不变量：并发、重试、状态机、解析器或不安全代码，测试够不着但 bug 代价最高的地方 | 无 | pstack |
+| `create-verification-skill` | 叶子 | B8 | 要长期自动验证：项目没有任何脚本化手段能证明 UI、CLI 或服务行为时 | 无 | pstack |
+| `figure-it-out` | 叶子 | B2 | 没有现成路数可套的大活：做一份能照着走、能审计的作战手册；大规模迁移、多部分大改动，或人离开后回头审的活 | 无 | pstack |
+| `grill-me` | 叶子 | B1 | 一次性高强度拷问计划或设计；不在工作目录里时用这个，它不落盘 | 无 | Matt |
+| `grill-with-docs` | 叶子 | B1 | 拷问的同时要产出 ADR 与术语表；在工作目录里时用这个 | 无 | Matt |
+| `handoff` | 叶子 | B6 | 把当前对话压成交接文档 | 无 | Matt |
+| `how` | 叶子 | B2 | 这代码怎么跑的、放哪合适、是不是放对了层；改代码前的架构讲解 | 需 Cursor 子代理 | pstack |
+| `implement` | 叶子 | B4 | 按 spec 或票实现一件工作；一次一张票 | 需先有 spec 或票 | Matt |
+| `implement-spec` | 叶子 | B4 | 按 spec 加 tickets 一把实现；票当任务图并行跑，落在同一条集成分支上 | 需先有 spec 或票 | Matt |
+| `improve-codebase-architecture` | 叶子 | B5 | 整个代码库想变深；先扫出一份 HTML 报告，再挑一个深入拷问 | 无 | Matt |
+| `in-your-own-words` | 叶子 | B1 | 复述我的目标，确认我们说的是一件事 | 无 | pstack |
+| `interrogate` | 叶子 | B5 | 多模型挑刺这份改动或设计；只有跑得出来的发现才算数，只报告不改代码 | 无 | pstack |
+| `ketchup` | 叶子 | B6 | 要追上这次对话的进度；列出每一件等我拍板的事和它需要我判断什么 | 无 | pstack |
+| `ketchup-video` | 叶子 | B6 | 追进度并且要视频；换成一段带字幕的短视频 | 需视频渲染工具 | pstack |
+| `loop-me` | 叶子 | B7 | 把我想建的工作流规格问出来 | 无 | Matt |
+| `maintain-formal-verification-skill` | 叶子 | B8 | 正式验证要重新对齐代码；并分清每个失败是验证漂移还是代码有 bug | 无 | pstack |
+| `maintain-verification-skill` | 叶子 | B8 | 验证技能跟不上代码了；定期体检验证技能和 feature map，最多提一个合并请求 | 无 | pstack |
+| `make-bot-ui` | 叶子 | B4 | 给自己的 bot 做一个网页/面板界面 | 需 Cursor Automations API | pstack |
+| `no-comments` | 叶子 | B5 | 注释写得烂；派 Comment Sicko 子代理挑，只修被采纳的发现 | 需 Cursor 子代理 | pstack |
+| `poteto-help` | 注解 | — | 想看 pstack 自己推荐哪套打法（playbook）或哪条原则；问的时候它只答不干活 | 无 | pstack |
+| `poteto-mode` | 叶子 | B3 | 多阶段大任务，没人盯得住时整段交出去；pstack 的整套做事风格：简洁回复、刻意用子代理、不带 AI 腔、简单代码、验证过的工作 | 需 Cursor 子代理与云代理 | pstack |
+| `principle-*` | 叶子 | B8 | 24 条原则的合集，多数是别的技能的前置；每条也可以单独 `/principle-<name>` 调 | 无 | pstack |
+| `recall` | 叶子 | B6 | 找回之前的工作上下文；聊天记录、当前状态、共享记录（用户反馈、历史修复、事故）合起来 | 需 Cursor 转录文件 | pstack |
+| `reflect` | 叶子 | B7 | 把这次的教训固化到某个技能上；落到某个既有 skill 的具体改动上 | 无 | pstack |
+| `reframe` | 叶子 | B1 | 换个领域的行话重讲这件事；并用这些词重写需求描述 | 无 | pstack |
+| `retro` | 叶子 | B6 | 复盘一次编码 session | 无 | Matt |
+| `setup-matt-pocock-skills` | 叶子 | B3 | 仓库还没配 tracker，先配；配 issue tracker、triage 标签词表、领域文档布局三样 | 无 | Matt |
+| `setup-ts-deep-modules` | 叶子 | B7 | 让 TS 包变成深模块；用 dependency-cruiser 实现，实现藏进子目录、只经入口文件可达 | 无 | Matt |
+| `sharpen` | 叶子 | B1 | 把任务做深而不是做大，重写提示词 | 无 | pstack |
+| `show-me-your-work` | 叶子 | B3 | 跑很久没人看着，要留决策轨迹；每个决策一行 TSV，写了什么、为什么、证据、结果 | 需 Cursor 转录文件 | pstack |
+| `software-factory` | 叶子 | B7 | 设计一条自动化产线；它是这套产线的共享词汇表 | 无 | Matt |
+| `statechart` | 叶子 | B8 | 状态流转画不对；给它一个 TLA+ 模型，它画成 Mermaid 状态图并给出每个状态的最短违规路径 | 需 TLA+ 工具链 | pstack |
+| `swarm` | 叶子 | B3 | 把一件事切成几片并行做，最后汇总成一份报告；也支持竞速、混合赛制、探索 | 需 Cursor 云代理 | pstack |
+| `teach` | 叶子 | B1 | 教会我一个技能或概念；当前目录就是工作区 | 无 | Matt |
+| `technical-writing` | 叶子 | B6 | 写给人看的技术文档；Diátaxis 结构、Google 句式、STE 指令规则、Global English 语法 | 无 | pstack |
+| `to-questionnaire` | 叶子 | B1 | 决定答不全，做成问卷给别人填 | 无 | Matt |
+| `to-spec` | 叶子 | B3 | 把当前对话合成 spec 发到 tracker；不访谈，只合成你已经讨论过的 | 需先配 tracker | Matt |
+| `to-tickets` | 叶子 | B3 | 把 spec 切成带阻塞边的票；计划、spec 或当前对话都能切，本地写成文件，发到真 tracker 则用原生阻塞关系 | 需先配 tracker | Matt |
+| `triage` | 叶子 | B3 | 把 issue 与外部合并请求过一遍状态机；分类、验证、必要时拷问，写成 agent 能接手的 brief | 需先配 tracker | Matt |
+| `typescript-best-practices` | 叶子 | B4 | 要改 ts 或 tsx；读或改任何 `.ts`、`.tsx` 文件都算 | 无 | pstack |
+| `unslop` | 叶子 | B6 | 只是想去掉 AI 腔 | 无 | pstack |
+| `wait-what` | 叶子 | B1 | 上一条消息没接住，让它重讲一遍 | 无 | Matt |
+| `wayfinder` | 叶子 | B3 | 大到一次 session 装不下，画成决策票地图；一张张解到路清楚为止，一次会话只解一张票 | 需先配 tracker | Matt |
+| `why` | 叶子 | B2 | 当初为什么这么选、复盘原因；设计取舍、回归、复盘、有数据支撑的阈值 | 无 | pstack |
+| `writing-beats` | 叶子 | B6 | 写文章·素材有了：先给文章搭 beat 骨架；每个词先落地再用 | 无 | Matt |
+| `writing-fragments` | 叶子 | B6 | 写文章·还没头绪：先挖素材；不定结构 | 无 | Matt |
+| `writing-shape` | 叶子 | B6 | 写文章·素材有了：一段一段写成文章 | 无 | Matt |
 
 ## 旧名对照
 
@@ -432,39 +440,85 @@ flowchart TD
 | `ubiquitous-language` | —（同上：现在由 agent 自动调用，不在这张图里） |
 | `qa` | `triage` + `to-tickets` |
 
-## 受限与前置清单
+## 宿主能力要求
 
-节点第三行不是 `OpenCode 可用` 的，先看这里。
+这一节列每个 skill 需要什么宿主能力、缺了会怎样、有什么替代。**这里不判断你的机器行不行**——同一份要求，在不同宿主上结论不同。
 
-**⚠ 受限**（本机缺它们依赖的东西：Cursor 才有的能力、没装的配套 agent 或工具链。可能不可用或降级）
+### 需 Cursor 子代理
 
-| 技能 | 缺什么 | 替代 |
+要 spawn Cursor 的具名子代理（`subagent_type`）。别的宿主没有这个参数。
+
+| 技能 | 缺了会怎样 | 替代 |
 |---|---|---|
-| `poteto-mode` | Custom Mode、`subagent_type`、`environment: "cloud"`、Cursor cloud agents | 先用 `to-spec`、`to-tickets` 把大任务切成票，再用 `implement` 一张张做；没人盯着就配 `show-me-your-work` 留决策记录 |
-| `swarm` | `environment: "cloud"` | OpenCode 里并行开多个子代理；并行的 agent 各需要一个独立 worktree |
-| `arena` | `run_in_background` / Task 工具 | 手动开几个子代理各做一版，自己挑 |
-| `no-comments` | `comment-sicko` agent 未安装 | 自己按注释规范过一遍 |
-| `statechart` | TLA+ 工具链 | — |
-| `ketchup-video` | 视频生成链路 | 用 `ketchup` 出文字版 |
-| `claude-handoff` | Claude Code 命令行（`claude --bg`） | 用 `handoff` 写出交接文档，再开一个新会话把它贴进去 |
-| `make-bot-ui` | Cursor 的 Routines 面板和 webhook sender key（本机没装 Cursor） | 自己写一个小页面，配一个接收 POST 的接口 |
+| `how` | 找不到 `generalPurpose` 这个子代理类型 | 自己读代码：让 agent 用 `explore` 子代理，或直接读关键文件 |
+| `arena` | `run_in_background` 参数不存在（Cursor 的 TaskV2 里没有这个字段） | 手动开几个子代理各做一版，自己挑 |
+| `no-comments` | `comment-sicko` 这个子代理不存在 | 自己按注释规范过一遍 |
+| `poteto-mode` | 整个 playbook 的子代理编排跑不起来 | 用 `to-spec` + `to-tickets` 切票，再一张张 `implement` |
 
-**需前置**（先把那件事做完，它才能用）
+### 需 Cursor 云代理
 
-- `to-spec`、`to-tickets`、`triage`、`wayfinder`：这个仓库要先跑过 `setup-matt-pocock-skills` 配好 tracker。
-- `implement`、`implement-spec`：手里要先有 spec 或票，也就是上面几个的产出。
+要 Cursor 的云端 agent（`environment: "cloud"` 一类）。本地跑不了。
 
-**上游开发中**（上游标了 in-progress，行为可能还会变）
+| 技能 | 缺了会怎样 | 替代 |
+|---|---|---|
+| `swarm` | worker 起不来 | 开多个本地子代理；并行的 agent 各需要一个独立 worktree |
+| `poteto-mode` | 无人值守的长时间跑批做不了 | 拆成票分次做；没人盯着就配 `show-me-your-work` 留决策记录 |
 
-`chief-of-staff`、`loop-me`、`software-factory`、`setup-ts-deep-modules`、`writing-beats`、`writing-fragments`、`writing-shape`。
+### 需 Cursor 内置 create-skill
+
+| 技能 | 缺了会怎样 | 替代 |
+|---|---|---|
+| `automate-me` | Cursor 内置的 `create-skill` 不存在，mode skill 写不出来 | 自己按 `.cursor/skills/<handle>-mode/SKILL.md` 手写；带 `disable-model-invocation: true` |
+
+### 需 Cursor Automations API
+
+| 技能 | 缺了会怎样 | 替代 |
+|---|---|---|
+| `make-bot-ui` | 没有 Routines 面板就拿不到 webhook URL | 自己写一个小页面，配一个接收 POST 的接口 |
+
+### 需 Cursor 转录文件
+
+要读 Cursor 存的对话转录（`~/.cursor/projects/<slug>/agent-transcripts/`）。
+
+| 技能 | 缺了会怎样 | 替代 |
+|---|---|---|
+| `recall` | 找不到历史转录 | 用当前会话的上下文；跨会话就手动把关键结论贴过来 |
+| `show-me-your-work` | 读不到本轮转录就没法核对日志是否属实 | 手动维护决策 TSV |
+
+### 需 Claude Code 命令行
+
+| 技能 | 缺了会怎样 | 替代 |
+|---|---|---|
+| `claude-handoff` | 靠 `claude --bg` 起后台 agent，需要装了 Claude Code | 用 `handoff` 写出交接文档，再开一个新会话把它贴进去 |
+
+### 需另装工具链
+
+| 技能 | 需要什么 | 替代 |
+|---|---|---|
+| `statechart` | TLA+ 工具链：TLC、Java，外加一个能跑 TypeScript 的运行时（Node 22.18–22.x 或 23.6+、Bun 1.1.5+、Deno 2.0+），出图还要 `pele` | — |
+| `ketchup-video` | 能把幻灯片渲成带字幕视频的工具链 | 用 `ketchup` 出文字版 |
+
+### 需先配 tracker
+
+先跑过 `setup-matt-pocock-skills`，把 issue tracker、triage 标签词表、领域文档布局配好。
+
+- `to-spec`、`to-tickets`、`triage`、`wayfinder`、`implement-spec`：上游都写了「没配过就先去配」。
+- `wayfinder`、`to-tickets` 有本地降级：没配 tracker 就退回本地 markdown 文件。
+- `implement`、`implement-spec`：还要先有 spec 或票，也就是上面几个的产出。
+
+### 上游开发中
+
+上游把这些放在 `skills/in-progress/` 目录里（不在 frontmatter 上，所以按 frontmatter 查会漏），行为可能还会变。
+
+`chief-of-staff`、`claude-handoff`、`loop-me`、`setup-ts-deep-modules`、`software-factory`、`writing-beats`、`writing-fragments`、`writing-shape`。
 
 ## 走查：拿三个任务走一遍
 
-**T1 · 把 `d:\code\wolin_project\day2\homework.py` 里的 Qwen 调用换成 DeepSeek**
+**T1 · 把一个脚本里的模型调用换成另一个模型**
 
 入口就是「小到不用技能」：直接改，不调任何 skill，主图和分支图都不用进。
 
-**T2 · 给这个 NL2SQL 项目加一个「用户提问 → 生成 SQL → 本地 SQLite 跑通」的功能**
+**T2 · 给一个 NL2SQL 项目加一个「用户提问 → 生成 SQL → 本地 SQLite 跑通」的功能**
 
 - 第 1 问：要的是一个做出来的东西。第 2 问：一步做不完。进 `B3`。
 - `B3`：这个仓库没配过 tracker，先 `setup-matt-pocock-skills`；然后 `to-spec` 把对话合成 spec，`to-tickets` 切成票。
@@ -481,10 +535,12 @@ flowchart TD
 
 这张图只收 `disable-model-invocation: true`（只能由人手动调用）的 skill。名单是现读的：每个 skill 目录的 `SKILL.md` 里写了这一行就算手动调用，没写就算 agent 自动调用。
 
-- **57 条索引 = 56 个叶子 + 1 条注解**，对应 80 个手动 skill（55 个各占一个叶子，24 条 `principle-*` 原则合成 1 个叶子，`poteto-help` 是注解），不多不少。
-- agent 自动调用的 33 个 skill：全文零出现，一个名字都不提。
+- **57 条索引 = 56 个叶子 + 1 条注解**，对应两个来源里 80 个手动 skill（55 个各占一个叶子，24 条 `principle-*` 原则合成 1 个叶子，`poteto-help` 是注解），不多不少。
+- agent 自动调用的 skill：全文零出现，一个名字都不提。这个数量跟本机装了多少 skill 有关，所以图里不写死数字，由脚本现读。
 - 每个叶子恰好一条 `class` 行；每个判决节点恰好一条 `==>` 默认边；每条细箭头都以「什么时候才走它：」开头；没有悬空的节点引用。
-- 索引表里「什么时候用」那一列，和节点第二行逐字一致（后面可以再跟一个括号里的状态）。
+- 索引表里「什么时候用」那一列，和节点第二行逐字一致。
+- 索引表里「宿主要求」那一列，和节点第三行逐字一致——图和索引表说的是同一件事，不能各写各的。
+- 正文里的 skill 计数（80 个手动 skill）和索引行数（57 条）由脚本对照本机清单核对，不手写。
 - 主图沿粗箭头最多回答 3 个问题；8 张分支图每张不超过 15 个节点。
 - 9 个 Mermaid 块（1 张主图 + 8 张分支图）用 mermaid-cli 实跑渲染，全部 `exit=0`。
 
@@ -562,12 +618,13 @@ if ($haveInventory) {
 }
 
 Write-Host "== index table =="
-$rowChart = @{}; $rowDesc = @{}
+$rowChart = @{}; $rowDesc = @{}; $rowHost = @{}
 foreach ($line in ($text -split "`n")) {
-    $m = [regex]::Match($line, '^\|\s*`([A-Za-z0-9_*.\-]+)`\s*\|\s*([^|]*)\|\s*([^|]*)\|\s*([^|]*)\|')
+    $m = [regex]::Match($line, '^\|\s*`([A-Za-z0-9_*.\-]+)`\s*\|\s*([^|]*)\|\s*([^|]*)\|\s*([^|]*)\|\s*([^|]*)\|')
     if ($m.Success) {
         $rowChart[$m.Groups[1].Value] = $m.Groups[3].Value.Trim()
         $rowDesc[$m.Groups[1].Value] = $m.Groups[4].Value.Trim()
+        $rowHost[$m.Groups[1].Value] = $m.Groups[5].Value.Trim()
     }
 }
 $leafRows = @($rowChart.Keys | Where-Object { $rowChart[$_] -match '^B[1-8]$' })
@@ -604,7 +661,7 @@ Chk ($blocks.Count -eq 9) "mermaid blocks = $($blocks.Count) (expect 9)"
 
 # node shape:  ID["..."]  |  ID(["..."])  |  ID{"..."}   (definitions may sit inline after an edge)
 $defRe = '(?m)(?:^|[ \t|>\|])([A-Za-z_][A-Za-z0-9_]*)[ \t]*(\(\[|\[|\{)'
-$leafBlock = @{}; $leafLine2 = @{}; $classCount = @{}
+$leafBlock = @{}; $leafLine2 = @{}; $leafLine3 = @{}; $classCount = @{}
 $bi = 0
 foreach ($b in $blocks) {
     $bi++
@@ -619,6 +676,7 @@ foreach ($b in $blocks) {
         if (-not $leafBlock.ContainsKey($id)) { $leafBlock[$id] = $bi }
         $lines = $lm.Groups[2].Value -split '<br/>'
         if ($lines.Count -ge 2) { $leafLine2[$id] = $lines[1] }
+        if ($lines.Count -ge 3) { $leafLine3[$id] = $lines[2] }
     }
     if ($bi -eq 1) {
         Chk ($shape.Count -le 20) "main chart node count = $($shape.Count)"
@@ -658,21 +716,58 @@ foreach ($id in $leafBlock.Keys) { if ([int]$classCount[$id] -ne 1) { $badClass 
 Chk ($badClass.Count -eq 0) "leaves without exactly one class line: $($badClass -join ' ')"
 
 Write-Host "== index rows vs nodes =="
-$badMap = @(); $badDesc = @()
+$badMap = @(); $badDesc = @(); $badHost = @()
 foreach ($n in $leafRows) {
     $id = if ($n -eq 'principle-*') { 'L_principle_group' } else { 'L_' + ($n -replace '[^A-Za-z0-9]', '_') }
     if (-not $leafBlock.ContainsKey($id)) { $badMap += "${n}->$id missing"; continue }
     $expectBlock = [int]$rowChart[$n].Substring(1) + 1
     if ([int]$leafBlock[$id] -ne $expectBlock) { $badMap += "${n}->$id in block $($leafBlock[$id]) expected $expectBlock" }
     $d = $rowDesc[$n]
-    if ($d.EndsWith($rp)) {
-        $i = $d.LastIndexOf($lp)
-        if ($i -ge 0) { $d = $d.Substring(0, $i) }
-    }
     if ($leafLine2.ContainsKey($id) -and $d -ne $leafLine2[$id]) { $badDesc += "${n} : idx[$d] node[$($leafLine2[$id])]" }
+    # node line 3 is "<source>[ · <host requirement>]; index column 5 holds the requirement
+    $nodeHost = ''
+    if ($leafLine3.ContainsKey($id)) {
+        $parts = $leafLine3[$id] -split [char]0x00B7
+        if ($parts.Count -ge 2) { $nodeHost = $parts[1].Trim() }
+    }
+    $idxHost = $rowHost[$n]
+    if ($idxHost -eq '无') { $idxHost = '' }
+    if ($nodeHost -ne $idxHost) { $badHost += "${n} : idx[$idxHost] node[$nodeHost]" }
 }
 Chk ($badMap.Count -eq 0) "index rows without a matching leaf node: $($badMap -join ' | ')"
 Chk ($badDesc.Count -eq 0) "index description != node line 2: $($badDesc -join ' | ')"
+Chk ($badHost.Count -eq 0) "index host requirement != node line 3: $($badHost -join ' | ')"
+
+Write-Host "== body counts vs local inventory =="
+if ($haveInventory) {
+    # the manual-skill count quoted in the body must match what is installed here
+    $manualCount = $manual.Count
+    $quoted = [regex]::Match($text, '对应两个来源里 (\d+) 个只能手动调用的 skill')
+    if ($quoted.Success) {
+        Chk ([int]$quoted.Groups[1].Value -eq $manualCount) "body manual-skill count = $($quoted.Groups[1].Value) vs local $manualCount"
+    } else {
+        Chk $false "body manual-skill count not found (expected '...N 个只能手动调用的 skill')"
+    }
+    # the auto-invoked count must NOT be hardcoded: it depends on the local install
+    $hardAuto = [regex]::Match($text, 'agent 自己会调的 (\d+) 个')
+    Chk (-not $hardAuto.Success) "no hardcoded auto-skill count in body (found '$($hardAuto.Value)')"
+} else {
+    Write-Host "  SKIP (needs the skill folders)"
+}
+
+Write-Host "== embedded script copy =="
+$fence = ([string][char]96) * 3
+$openTag = $fence + 'powershell' + "`n"
+$oi = $text.IndexOf($openTag)
+if ($oi -lt 0) {
+    Chk $false "embedded copy of verify-coverage.ps1 not found"
+} else {
+    $oc = $text.IndexOf($fence, $oi + $openTag.Length)
+    $body = $text.Substring($oi + $openTag.Length, $oc - $oi - $openTag.Length)
+    $self = [System.IO.File]::ReadAllText($PSCommandPath)
+    $same = ($body.TrimEnd() -eq $self.TrimEnd())
+    Chk $same "embedded copy matches scripts\verify-coverage.ps1"
+}
 
 Write-Host "== encoding =="
 $bytes = [System.IO.File]::ReadAllBytes($Chart)
