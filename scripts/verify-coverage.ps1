@@ -102,14 +102,39 @@ foreach ($page in $pages.Keys) {
     }
 }
 
+# A link to a separate guide is no substitute for a visible, responsive chart.
+# Split only at branch anchors, so other shortcuts can coexist with each chart.
+$visible = $pages[$readme] -replace '(?is)<!--.*?-->|<details\b[^>]*>.*?(?:</details>|\z)', ''
+$legacy = 'https://github.com/Iphsiibl/pstack_matt_workflow/blob/f92bc166b3a19993350689e965a0b3268d2c8408/README.md'
+Test-GuideRule ($visible -cmatch ([regex]::Escape("]($legacy#") + '[^\s)]+\)')) 'Missing link to the original Mermaid guide'
+Test-GuideRule ($links[$readme].Contains($guide)) "Missing homepage link to $guide"
+$areas = [regex]::Split($visible, '(?=<a\s+id="b[1-8]"\s*></a>)')
+Test-GuideRule ($areas.Count -eq 9) 'Expected an introduction and eight homepage branch anchors'
+for ($i = 0; $i -lt $areas.Count; $i++) {
+    $id = if ($i) { "b$i" } else { 'main' }
+    $body = $areas[$i]
+    if ($i) {
+        Test-GuideRule ($body.StartsWith('<a id="' + $id + '"></a>')) "Missing or misplaced homepage anchor: #$id"
+        Test-GuideRule ($areas[0].Contains("](#$id)")) "Missing homepage task link to #$id"
+        Test-GuideRule ($body.Contains("](docs/routes/$id.md)")) "Missing details link under #$id"
+    }
+    $pictures = [regex]::Matches($body, '(?s)<picture\b[^>]*>.*?</picture>')
+    Test-GuideRule ($pictures.Count -eq 1) "Expected one visible picture for $id"
+    if ($pictures.Count -ne 1) { continue }
+    $image = '{0:00}-{1}.svg' -f ($i + 1), $id
+    $tags = [regex]::Match($pictures[0].Value, '(?s)<source\b([^>]*)>.*?<img\b([^>]*)>')
+    $mobile = $tags.Groups[1].Value
+    $desktop = $tags.Groups[2].Value
+    Test-GuideRule ($mobile.Contains('srcset="assets/narrow/' + $image + '"') -and $mobile -match '\bmedia="[^"]+"') "Missing narrow source: $image"
+    Test-GuideRule ($desktop.Contains('src="assets/' + $image + '"') -and $desktop -match '\balt="\s*[^"\s][^"]*"') "Missing image or description: $image"
+}
+
 $routingLinks = [Collections.Generic.HashSet[string]]::new()
 $routingLinks.UnionWith($links[$guide])
 foreach ($branch in $branches) {
     $id = [IO.Path]::GetFileNameWithoutExtension($branch)
     Test-GuideRule ($sections[$guide].ContainsKey($id)) "Missing legacy anchor: $guide#$id"
-    foreach ($origin in $readme, $guide) {
-        Test-GuideRule ($links[$origin].Contains($branch)) "$origin does not link to $branch"
-    }
+    Test-GuideRule ($links[$guide].Contains($branch)) "$guide does not link to $branch"
     Test-GuideRule ($links[$catalog].Contains($branch)) "No return link from $catalog to $branch"
     Test-GuideRule ($links[$branch].Contains("$catalog#$id")) "Missing skill group link in $branch"
     $image = '{0:00}-{1}.svg' -f (1 + [int]$id.Substring(1)), $id
@@ -173,4 +198,4 @@ if ($problems.Count) {
     exit 1
 }
 Write-Host "OK: $($seen.Count) manual skills, $($expected.Count) catalog entries, $($pages.Count) guides."
-Write-Host 'OK: pinned links, local paths, anchors, branches and cross-source workflows.'
+Write-Host 'OK: nine visible homepage charts, pinned links, local paths, anchors and cross-source workflows.'
