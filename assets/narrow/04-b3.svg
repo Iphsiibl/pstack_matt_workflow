@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="308" viewBox="0 0 380 308" role="img" aria-labelledby="title desc">
+  <title id="title">要先解决哪件事？</title>
+  <desc id="desc">多次讨论定方向 - Matt wayfinder / 把讨论写成规格 - Matt to-spec / 把计划拆成工单 - Matt to-tickets</desc>
+  <style>
+    text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#172f41;font-size:18px}
+    .paper{fill:#f3f6f8}.panel{fill:#fff;stroke:#d6e0e6}.sub{fill:#445f71;font-size:17px}
+    .ink{fill:#17374a}.headline{fill:#fff;font-size:22px;font-weight:600}
+    .path{stroke:#718b9a;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+    .source{font-size:16px;font-weight:600}.label{font-weight:600;font-size:19px}
+    .skill{font-family:Consolas,"Liberation Mono",monospace;font-size:18px;font-weight:700}
+    .hero{font-size:26px}.num{font-size:16px;font-weight:700;fill:#a1efdb}
+    .Matt{fill:#006e62}.pstack{fill:#9c460b}.dots{fill:#b8cbd6}
+    @media (prefers-color-scheme:dark){
+      text{fill:#eaf3f9}.paper{fill:#101922}.panel{fill:#1b2833;stroke:#364b5a}
+      .ink{fill:#1d4055}.sub{fill:#bbcedb}.path{stroke:#91abbb}.dots{fill:#3f5667}
+      .Matt{fill:#77e0c8}.pstack{fill:#ffb77d}
+    }
+  </style>
+  <defs><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle class="dots" cx="7" cy="7" r="1"/></pattern></defs>
+  <rect class="paper" width="380" height="308" rx="16"/>
+  <path class="ink" d="M0 16Q0 0 16 0H364Q380 0 380 16V51H0Z"/>
+  <text x="15" y="33" class="num">B3</text>
+  <text x="54" y="34" class="headline" style="font-size:20px">要先解决哪件事？</text>
+  <path class="path" d="M19 51V252"/>
+  <g transform="translate(0 96)">
+    <path class="path" d="M19 -8q0 8 9 8h9"/>
+    <rect class="panel" x="37" y="-34" width="333" height="71" rx="10"/>
+    <text class="label" x="51" y="-7">多次讨论定方向</text>
+    <g transform="translate(274 -13)"><circle class="Matt" r="5.5"/></g>
+    <text class="source Matt" x="287" y="-7">Matt</text>
+    <text class="skill" x="51" y="21" style="font-size:17px">wayfinder</text>
+  </g>
+  <g transform="translate(0 178)">
+    <path class="path" d="M19 -8q0 8 9 8h9"/>
+    <rect class="panel" x="37" y="-34" width="333" height="71" rx="10"/>
+    <text class="label" x="51" y="-7">把讨论写成规格</text>
+    <g transform="translate(274 -13)"><circle class="Matt" r="5.5"/></g>
+    <text class="source Matt" x="287" y="-7">Matt</text>
+    <text class="skill" x="51" y="21" style="font-size:17px">to-spec</text>
+  </g>
+  <g transform="translate(0 260)">
+    <path class="path" d="M19 -8q0 8 9 8h9"/>
+    <rect class="panel" x="37" y="-34" width="333" height="71" rx="10"/>
+    <text class="label" x="51" y="-7">把计划拆成工单</text>
+    <g transform="translate(274 -13)"><circle class="Matt" r="5.5"/></g>
+    <text class="source Matt" x="287" y="-7">Matt</text>
+    <text class="skill" x="51" y="21" style="font-size:17px">to-tickets</text>
+  </g>
+</svg>

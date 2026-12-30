@@ -2,6 +2,8 @@
 
 Status: accepted
 
+> [ADR 0005](0005-start-from-available-work.md) 已更新来源核验方式，保留只收手动技能的范围。
+
 ## Context
 
 选路图第一版收了 80 个叶子：39 个 Matt 的、33 个 pstack 的非 principle 技能、24 条 `principle-*` 合成的一个叶子，外加 7 个本机自建的 workflow skill。用户看图时说了一句：这张图要"保留人使用的 skill 的说明"，"不要留 agent 自己自动调用的 skill"，还要"让使用的人更容易读懂"。

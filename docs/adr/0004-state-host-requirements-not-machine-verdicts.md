@@ -2,6 +2,8 @@
 
 Status: accepted
 
+> [ADR 0005](0005-start-from-available-work.md) 已更新说明位置，保留按能力和前置条件描述的原则。
+
 ## Context
 
 第三版图表在每个叶子第三行标状态：35 个节点写「OpenCode 可用」，5 个写「⚠ 本机受限」，其余是「来源仓库开发中」「需前置」「Claude 专用」。

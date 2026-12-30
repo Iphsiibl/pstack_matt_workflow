@@ -2,6 +2,8 @@
 
 Status: accepted
 
+> [ADR 0005](0005-start-from-available-work.md) 已更新图表格式，保留静态选路的定位。
+
 ## Context
 
 用户最初想要"两个工作流融合的学习地图"（mattpocock/skills + cursor/plugins/pstack），用来解决"我不知道什么时候用哪个技能"。调研后确认两个来源的技能有大量重叠簇（例如评审、验证、规划三处都各有两套），而用户真实的使用记录里**从未调用过任何 slash 命令型工作流**——所以真正的痛点不是"知识不够"，而是"开始做一件事时该敲什么"。

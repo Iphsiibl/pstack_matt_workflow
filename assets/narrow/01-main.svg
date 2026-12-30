@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="384" viewBox="0 0 380 384" role="img" aria-labelledby="title desc">
+  <title id="title">给 SQLite 查询加超时保护</title>
+  <desc id="desc">手里有一张工单 - Matt implement - 只做 #42，提交到当前分支 - 验收通过就可以停 / 还担心回归？ 带上提交 / 已经有一份改动 - pstack blast-radius - 让下一个请求复用连接 - 保留运行证据，标出未知项</desc>
+  <style>
+    text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#172f41;font-size:18px}
+    .paper{fill:#f3f6f8}.panel{fill:#fff;stroke:#d6e0e6}.sub{fill:#445f71;font-size:17px}
+    .ink{fill:#17374a}.headline{fill:#fff;font-size:22px;font-weight:600}
+    .path{stroke:#718b9a;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+    .source{font-size:16px;font-weight:600}.label{font-weight:600;font-size:19px}
+    .skill{font-family:Consolas,"Liberation Mono",monospace;font-size:18px;font-weight:700}
+    .hero{font-size:26px}.num{font-size:16px;font-weight:700;fill:#a1efdb}
+    .Matt{fill:#006e62}.pstack{fill:#9c460b}.dots{fill:#b8cbd6}
+    @media (prefers-color-scheme:dark){
+      text{fill:#eaf3f9}.paper{fill:#101922}.panel{fill:#1b2833;stroke:#364b5a}
+      .ink{fill:#1d4055}.sub{fill:#bbcedb}.path{stroke:#91abbb}.dots{fill:#3f5667}
+      .Matt{fill:#77e0c8}.pstack{fill:#ffb77d}
+    }
+  </style>
+  <defs><pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse"><circle class="dots" cx="7" cy="7" r="1"/></pattern></defs>
+  <rect class="paper" width="380" height="384" rx="16"/>
+  <path class="path" d="M37 166v47" stroke-dasharray="5 5"/>
+  <path class="path" d="M31 207l6 7 6-7"/>
+  <text class="sub" x="57" y="198">还担心回归？ 带上提交</text>
+  <g transform="translate(12 12)">
+    <rect class="panel" width="356" height="153" rx="12"/>
+    <path class="ink" d="M0 12Q0 0 12 0H344Q356 0 356 12V43H0Z"/>
+    <text class="headline" x="18" y="29" style="font-size:20px">手里有一张工单</text>
+    <g transform="translate(24 70)"><circle class="Matt" r="5.5"/></g>
+    <text class="source Matt" x="38" y="76">Matt</text>
+    <text class="skill" x="110" y="77" style="font-size:22px">implement</text>
+    <text x="18" y="109">只做 #42，提交到当前分支</text>
+    <text class="sub" x="18" y="135">验收通过就可以停</text>
+  </g>
+  <g transform="translate(12 219)">
+    <rect class="panel" width="356" height="153" rx="12"/>
+    <path class="ink" d="M0 12Q0 0 12 0H344Q356 0 356 12V43H0Z"/>
+    <text class="headline" x="18" y="29" style="font-size:20px">已经有一份改动</text>
+    <g transform="translate(24 70)"><path class="pstack" d="M0 -7L7 0 0 7 -7 0Z"/></g>
+    <text class="source pstack" x="38" y="76">pstack</text>
+    <text class="skill" x="110" y="77" style="font-size:22px">blast-radius</text>
+    <text x="18" y="109">让下一个请求复用连接</text>
+    <text class="sub" x="18" y="135">保留运行证据，标出未知项</text>
+  </g>
+</svg>

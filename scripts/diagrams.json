@@ -1,0 +1,73 @@
+{
+  "handoff": {
+    "title": "给 SQLite 查询加超时保护",
+    "from": ["手里有一张工单", "Matt", "implement", "只做 #42，提交到当前分支", "验收通过就可以停"],
+    "to": ["已经有一份改动", "pstack", "blast-radius", "让下一个请求复用连接", "保留运行证据，标出未知项"],
+    "condition": "还担心回归？",
+    "transfer": "带上提交"
+  },
+  "b1": {
+    "question": ["想把什么", "说清楚？"],
+    "choices": [
+      ["核对我的目标", "pstack", "in-your-own-words"],
+      ["只讨论取舍", "Matt", "grill-me"],
+      ["边谈边写决策", "Matt", "grill-with-docs"]
+    ]
+  },
+  "b2": {
+    "question": ["想看懂", "哪一部分？"],
+    "choices": [
+      ["代码怎么跑", "pstack", "how"],
+      ["为什么这么做", "pstack", "why"],
+      ["机制和设计理由", "pstack", "teach"]
+    ]
+  },
+  "b3": {
+    "question": ["要先解决", "哪件事？"],
+    "choices": [
+      ["多次讨论定方向", "Matt", "wayfinder"],
+      ["把讨论写成规格", "Matt", "to-spec"],
+      ["把计划拆成工单", "Matt", "to-tickets"]
+    ]
+  },
+  "b4": {
+    "question": ["这次准备", "做到哪步？"],
+    "choices": [
+      ["完成一张工单", "Matt", "implement"],
+      ["交付整套规格", "Matt", "implement-spec"],
+      ["先定接口边界", "pstack", "architect"]
+    ]
+  },
+  "b5": {
+    "question": ["想检查", "什么问题？"],
+    "choices": [
+      ["会不会影响别处", "pstack", "blast-radius"],
+      ["多模型找反例", "pstack", "interrogate"],
+      ["哪里值得重构", "Matt", "improve-codebase-architecture"]
+    ]
+  },
+  "b6": {
+    "question": ["要从哪里", "接着做？"],
+    "choices": [
+      ["还在原会话", "pstack", "ketchup"],
+      ["准备交给新会话", "Matt", "handoff"],
+      ["缺交接，有转录", "pstack", "recall"]
+    ]
+  },
+  "b7": {
+    "question": ["想让下次", "做得更好？"],
+    "choices": [
+      ["先复盘这次工作", "Matt", "retro"],
+      ["改进已有技能", "pstack", "reflect"],
+      ["拦住反复的错误", "pstack", "correct"]
+    ]
+  },
+  "b8": {
+    "question": ["要验证", "哪种结果？"],
+    "choices": [
+      ["核对性能结论", "pstack", "benchmark-checklist"],
+      ["建立行为验证", "pstack", "create-verification-skill"],
+      ["更新现有验证", "pstack", "maintain-verification-skill"]
+    ]
+  }
+}

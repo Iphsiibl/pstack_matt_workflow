@@ -2,6 +2,8 @@
 
 Status: accepted
 
+> [ADR 0005](0005-start-from-available-work.md) 已更新入口顺序，保留按处境选路和小改动直接做的原则。
+
 ## Context
 
 选路图的第一版设想是"按任务类型分叉"（改代码 / 写文档 / 调研 / 查代码）。核对了本机 113 个已安装技能的触发面后发现：两个来源的技能都是按**处境**写触发面的，不是按类型——`wayfinder` 的触发语是"想开一个 session 做点事，帮我摊开成一张地图"，`figure-it-out` 是"没有现成路数可套的大活"，`wait-what` 是"我脑子糊了，帮我理一理"。（这几个例子都在图上；agent 自己会调的技能不在图上，见 [0003](0003-only-manually-invoked-skills.md)。）
