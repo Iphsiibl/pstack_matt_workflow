@@ -46,15 +46,19 @@ function Compare-SourceSkills([string]$Owner, [string]$Root, [string[]]$Expected
     Write-Host "Source check: $Owner, $($actual.Count) manual skills in $folder"
 }
 
-# The four guides use explicit anchors. Resolve links relative to their own file.
+# Resolve links relative to the guide or branch page that contains them.
 $readme = 'README.md'
 $guide = 'skill-router.md'
 $flows = 'docs/workflows.md'
 $catalog = 'docs/catalog.md'
+$branches = @(1..8 | ForEach-Object { "docs/routes/b$_.md" })
+$workflows = 'plan', 'build', 'design', 'handoff', 'retro'
+$chapters = @{}
+$chapter = ''
 $pages = @{}
 $sections = @{}
 $links = @{}
-foreach ($page in $readme, $guide, $flows, $catalog) {
+foreach ($page in @($readme, $guide, $flows, $catalog) + $branches) {
     $text = [IO.File]::ReadAllText((Join-Path $repo $page), $utf8)
     $pages[$page] = $text -replace '(?ms)^\x60{3}[^\r\n]*\r?\n.*?^\x60{3}[ \t]*\r?$', ''
     $links[$page] = [Collections.Generic.HashSet[string]]::new()
@@ -64,6 +68,11 @@ foreach ($page in $readme, $guide, $flows, $catalog) {
         $id = $tag.Groups[1].Value
         Test-GuideRule (-not $sections[$page].ContainsKey($id)) "Duplicate anchor: $page#$id"
         $sections[$page][$id] = $tag.Groups[2].Value
+        # A shortcut inside a workflow does not end the handoff between authors.
+        if ($page -eq $flows) {
+            if ($id -cin $workflows) { $chapter = $id }
+            if ($chapter) { $chapters[$chapter] += $tag.Groups[2].Value }
+        }
     }
 }
 
@@ -93,16 +102,33 @@ foreach ($page in $pages.Keys) {
     }
 }
 
-foreach ($i in 1..8) {
-    Test-GuideRule ($links[$readme].Contains("$guide#b$i")) "Home page does not link to branch b$i"
+$routingLinks = [Collections.Generic.HashSet[string]]::new()
+$routingLinks.UnionWith($links[$guide])
+foreach ($branch in $branches) {
+    $id = [IO.Path]::GetFileNameWithoutExtension($branch)
+    Test-GuideRule ($sections[$guide].ContainsKey($id)) "Missing legacy anchor: $guide#$id"
+    foreach ($origin in $readme, $guide) {
+        Test-GuideRule ($links[$origin].Contains($branch)) "$origin does not link to $branch"
+    }
+    Test-GuideRule ($links[$catalog].Contains($branch)) "No return link from $catalog to $branch"
+    Test-GuideRule ($links[$branch].Contains("$catalog#$id")) "Missing skill group link in $branch"
+    $image = '{0:00}-{1}.svg' -f (1 + [int]$id.Substring(1)), $id
+    foreach ($file in "assets/$image", "assets/narrow/$image") {
+        Test-GuideRule ($links[$branch].Contains($file)) "Missing chart in $branch -> $file"
+    }
+    $routingLinks.UnionWith($links[$branch])
 }
-foreach ($route in 'plan', 'build', 'design', 'handoff', 'retro') {
+foreach ($route in $workflows) {
     $target = "$flows#$route"
-    Test-GuideRule ($links[$readme].Contains($target) -or $links[$guide].Contains($target)) "Unreachable: $target"
+    Test-GuideRule ($links[$readme].Contains($target) -or $routingLinks.Contains($target)) "Unreachable: $target"
     foreach ($author in 'matt', 'pstack') {
-        $present = $sections[$flows][$route] -cmatch "\]\((?:\./)?catalog\.md#$author-"
+        $present = $chapters[$route] -cmatch "\]\((?:\./)?catalog\.md#$author-"
         Test-GuideRule $present "$target has no skill link from $author"
     }
+}
+foreach ($id in 'tickets', 'risk') {
+    Test-GuideRule ($sections[$flows].ContainsKey($id)) "Missing workflow shortcut: $flows#$id"
+    Test-GuideRule ($links[$readme].Contains("$flows#$id")) "Missing homepage shortcut: $flows#$id"
 }
 
 # Each ID has one detail entry. The principle collection has one shared anchor
@@ -138,7 +164,7 @@ foreach ($id in $entries.Keys -match '^(matt|pstack)-') {
 }
 foreach ($id in $expected.Keys) {
     Test-GuideRule ($entries.ContainsKey($id)) "Missing catalog entry: $id"
-    Test-GuideRule ($links[$guide].Contains("$catalog#$id")) "Unreachable from $guide : $id"
+    Test-GuideRule ($routingLinks.Contains("$catalog#$id")) "Unreachable from $guide or its branches: $id"
 }
 
 if ($problems.Count) {

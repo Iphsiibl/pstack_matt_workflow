@@ -10,7 +10,6 @@ $ErrorActionPreference = 'Stop'
 $utf8 = [Text.UTF8Encoding]::new($false, $true)
 $labels = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'diagrams.json'), $utf8) | ConvertFrom-Json
 $root = Split-Path -Parent $PSScriptRoot
-$guide = [IO.File]::ReadAllText((Join-Path $root 'skill-router.md'), $utf8)
 $readme = [IO.File]::ReadAllText((Join-Path $root 'README.md'), $utf8)
 if (-not $OutDir) { $OutDir = Join-Path $root 'assets' }
 $OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutDir)
@@ -21,7 +20,7 @@ function ConvertTo-Label([string]$Text) {
 
 function Get-SourceMark([string]$Owner, [string]$Skill, [string]$Page) {
     $id = $Owner.ToLowerInvariant() + '-' + $Skill
-    if ($Skill -cnotmatch '^[a-z0-9-]+$' -or -not $Page.Contains("(docs/catalog.md#$id)")) {
+    if ($Skill -cnotmatch '^[a-z0-9-]+$' -or $Page -cnotmatch "\]\((?:docs/|\.\./)catalog\.md#$id\)") {
         throw "No matching guide link for $id"
     }
     switch -CaseSensitive ($Owner) {
@@ -62,7 +61,7 @@ $Drawing
 
 function New-DecisionChart([string]$Key, $Data, [switch]$Narrow) {
     if ($Data.choices.Count -ne 3 -or $Data.question.Count -ne 2) { throw "Expected a question and three choices in $Key" }
-    $section = [regex]::Match($guide, "(?s)<a id=""$Key""></a>(.*?)(?=<a id=""b\d""|\z)").Groups[1].Value
+    $section = [IO.File]::ReadAllText((Join-Path $root "docs/routes/$Key.md"), $utf8)
     $q1 = ConvertTo-Label $Data.question[0]
     $q2 = ConvertTo-Label $Data.question[1]
     $desc = @()
