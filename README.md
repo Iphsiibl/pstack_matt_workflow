@@ -28,7 +28,7 @@
 <details>
 <summary>还没安装？展开查看 Claude Code 的两套安装步骤</summary>
 
-安装 Matt 的插件，在终端运行以下命令。
+长命令可以用右侧的复制按钮。先在终端安装 Matt 的插件。
 
 ```sh
 claude plugin install mattpocock-skills@claude-plugins-official
@@ -50,8 +50,8 @@ claude plugin install mattpocock-skills@claude-plugins-official
 **1. 选 pstack 的 [`in-your-own-words`](docs/catalog.md#pstack-in-your-own-words)，核对目标。**
 
 ```text
-搜索要等很久。用户想随时取消等待。
-请用自己的话复述用户想解决的问题。
+搜索很慢，用户想随时取消。
+请用自己的话复述用户的目标。
 先别写代码。
 ```
 
@@ -61,12 +61,15 @@ claude plugin install mattpocock-skills@claude-plugins-official
 
 ```text
 用户要能主动取消搜索。
-取消时是否也中止后台查询，还没定。
-请先问我需要做的决定，给出建议和理由。
+后台查询要不要停，还没定。
+请列出需要我决定的问题。
+逐项给出建议和理由。
 只讨论，不修改文件。
 ```
 
-把你认可的答案记成验收条件，例如「取消后恢复输入，迟到的结果不能覆盖下一次搜索」。[想把决定写进项目文档](docs/workflows.md#plan) · [已经有计划，直接拆工单](docs/workflows.md#tickets)
+把你认可的答案记成验收条件，例如「取消后恢复输入，迟到的结果不能覆盖下一次搜索」。
+
+[把决定写进文档](docs/workflows.md#plan) · [按计划拆工单](docs/workflows.md#tickets)
 
 ## 两套技能怎么配合？
 
